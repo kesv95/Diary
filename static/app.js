@@ -687,6 +687,7 @@ memoSheet.className = "memo-sheet";
 memoSheet.append(...entryDialog.childNodes);
 entryDialog.replaceChildren(memoSheet);
 $(".page").append(entryDialog);
+window.dispatchEvent(new Event("memo-sheet-ready"));
 let memoClosing = false;
 let memoOpener = null;
 
@@ -694,34 +695,12 @@ function openEntryMemo() {
   memoClosing = false;
   entryDialog.hidden = false;
   entryDialog.setAttribute("aria-hidden", "false");
-  if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const page = $(".page");
-  const distance = Math.max(180, page.clientWidth * 0.42);
-  gsap.killTweensOf([memoSheet, entryDialog]);
-  gsap.set(memoSheet, { "--roll": 1, autoAlpha: 1 });
-  gsap.timeline()
-    .fromTo(memoSheet, {
-      x: distance,
-      scaleX: 0.065,
-      rotationY: 72,
-      rotationZ: 1.5,
-      transformPerspective: 1100,
-      transformOrigin: "right center",
-      boxShadow: "8px 5px 16px rgba(35, 21, 10, 0.42)",
-    }, {
-      x: 0,
-      scaleX: 1,
-      rotationY: 0,
-      rotationZ: 0,
-      boxShadow: "0 12px 24px rgba(35, 21, 10, 0.3)",
-      duration: 1.9,
-      ease: "power2.inOut",
-    }, 0)
-    .to(memoSheet, { "--roll": 0, duration: 1.55, ease: "power2.out" }, 0.32)
-    .fromTo(entryDialog, { backgroundColor: "rgba(38, 25, 13, 0.02)" }, {
-      backgroundColor: "rgba(38, 25, 13, 0.14)", duration: 0.65, ease: "power1.out",
-    }, 1.1);
+  window.gsap?.killTweensOf(memoSheet);
+  window.gsap?.set(memoSheet, { clearProps: "transform,opacity,visibility,clipPath" });
+  entryDialog.style.backgroundColor = "rgba(38, 25, 13, 0.14)";
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.playMemoUnroll?.();
+  }
 }
 
 function closeEntryMemo() {
@@ -733,6 +712,7 @@ function closeEntryMemo() {
     return;
   }
   memoClosing = true;
+  window.cancelMemoUnroll?.();
   gsap.killTweensOf([memoSheet, entryDialog]);
   gsap.timeline({ onComplete: () => {
       entryDialog.hidden = true;
