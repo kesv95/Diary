@@ -697,7 +697,7 @@ function openEntryMemo() {
   entryDialog.setAttribute("aria-hidden", "false");
   window.gsap?.killTweensOf(memoSheet);
   window.gsap?.set(memoSheet, { clearProps: "transform,opacity,visibility,clipPath" });
-  entryDialog.style.backgroundColor = "rgba(38, 25, 13, 0.14)";
+  entryDialog.style.backgroundColor = "rgba(38, 25, 13, 0.1)";
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     window.playMemoUnroll?.();
   }

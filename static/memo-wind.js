@@ -25,8 +25,8 @@ function installMemoWind() {
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.AmbientLight(0xffe7bd, 1.65));
-  const light = new THREE.DirectionalLight(0xfff0d2, 2.1);
+  scene.add(new THREE.AmbientLight(0xd3aa77, 0.72));
+  const light = new THREE.DirectionalLight(0xe2bd8d, 0.58);
   light.position.set(-260, 360, 500);
   scene.add(light);
 
@@ -43,14 +43,14 @@ function installMemoWind() {
     textureCanvas.height = 512;
     const ctx = textureCanvas.getContext("2d");
     const base = ctx.createLinearGradient(0, 0, 512, 512);
-    base.addColorStop(0, "#c7b184");
-    base.addColorStop(0.48, "#b9a273");
-    base.addColorStop(1, "#a98f60");
+    base.addColorStop(0, "#bd9164");
+    base.addColorStop(0.48, "#b08258");
+    base.addColorStop(1, "#986b46");
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, 512, 512);
     for (const [x, y, radius, color] of [
-      [35, 48, 190, "rgba(89, 58, 28, .24)"],
-      [480, 430, 210, "rgba(83, 53, 26, .2)"],
+      [35, 48, 190, "rgba(90, 51, 30, .28)"],
+      [480, 430, 210, "rgba(76, 42, 25, .24)"],
       [250, 265, 230, "rgba(241, 219, 166, .2)"],
     ]) {
       const stain = ctx.createRadialGradient(x, y, 2, x, y, radius);
@@ -59,7 +59,7 @@ function installMemoWind() {
       ctx.fillStyle = stain;
       ctx.fillRect(0, 0, 512, 512);
     }
-    ctx.strokeStyle = "rgba(92, 65, 35, .17)";
+    ctx.strokeStyle = "rgba(76, 48, 29, .22)";
     ctx.lineWidth = 1;
     for (let y = 62; y < 512; y += 34) {
       ctx.beginPath();
