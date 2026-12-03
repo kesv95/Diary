@@ -604,16 +604,24 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   to { opacity: 0; transform: scale(1.12); visibility: hidden; pointer-events: none; }
 }
 @keyframes memo-arrive {
-  0% { opacity: 0.2; transform: translateX(100vw) rotate(4deg); }
-  72% { opacity: 1; transform: translateX(-10px) rotate(-0.6deg); }
-  88% { transform: translateX(4px) rotate(0.2deg); }
-  100% { opacity: 1; transform: translateX(0) rotate(0); }
+  0% { opacity: 0.55; transform: translateX(68vw) rotateY(76deg) scaleX(0.08); }
+  36% { opacity: 1; transform: translateX(34vw) rotateY(38deg) scaleX(0.3); }
+  76% { transform: translateX(-7px) rotateY(3deg) scaleX(1.015); }
+  90% { transform: translateX(2px) rotateY(-1deg) scaleX(0.998); }
+  100% { opacity: 1; transform: translateX(0) rotateY(0) scaleX(1); }
+}
+@keyframes memo-roll-edge {
+  0% { width: 30%; opacity: 0.92; }
+  36% { width: 20%; opacity: 0.82; }
+  76% { width: 5%; opacity: 0.48; }
+  100% { width: 0; opacity: 0; }
 }
 
 /* 동작 줄이기를 설정한 사용자에게는 장면을 생략한다. */
 @media (prefers-reduced-motion: reduce) {
   #book-intro { display: none; }
   #entry-dialog[open] { animation: none; }
+  #entry-dialog[open]::before { animation: none; }
 }
 
 /* ---------- 머리말 ---------- */
@@ -803,21 +811,55 @@ button.cal-entry:active { transform: none; }
 
 /* ---------- 일정 수정·삭제 창 ---------- */
 #entry-dialog {
+  position: relative;
   width: min(430px, calc(100vw - 24px));
   max-height: calc(100vh - 24px);
-  padding: 14px 20px 18px;
+  padding: 26px 20px 18px;
   overflow: auto;
-  border: 1px solid var(--ink-soft);
-  border-radius: 8px;
-  background: var(--paper) url("paper.svg");
-  box-shadow: inset 0 0 40px var(--edge), 0 24px 60px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(92, 63, 31, 0.55);
+  border-radius: 3px 2px 4px 3px;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(107, 66, 31, 0.22), transparent 34%),
+    radial-gradient(ellipse at 86% 74%, rgba(92, 55, 27, 0.2), transparent 32%),
+    repeating-linear-gradient(0deg, rgba(103, 74, 39, 0.055) 0 1px, transparent 1px 4px),
+    #b9a273 url("paper.svg");
+  box-shadow: inset 0 0 42px rgba(67, 43, 22, 0.4), 0 17px 35px rgba(42, 26, 13, 0.35);
   color: var(--ink);
   font-family: var(--serif);
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
 }
 #entry-dialog[open] {
-  animation: memo-arrive 680ms cubic-bezier(0.2, 0.72, 0.25, 1) both;
+  animation: memo-arrive 1500ms cubic-bezier(0.2, 0.64, 0.22, 1) both;
 }
-#entry-dialog::backdrop { background: rgba(20, 10, 4, 0.55); }
+#entry-dialog::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(57, 39, 21, 0.08), rgba(66, 43, 22, 0.58) 72%, rgba(31, 20, 11, 0.72));
+  box-shadow: inset 5px 0 8px rgba(41, 27, 14, 0.45);
+  animation: memo-roll-edge 1500ms cubic-bezier(0.2, 0.64, 0.22, 1) both;
+}
+#entry-dialog::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 74px;
+  height: 13px;
+  transform: translateX(-50%) rotate(-1deg);
+  background: repeating-linear-gradient(0deg, rgba(93, 72, 40, 0.14) 0 1px, rgba(196, 175, 126, 0.6) 1px 4px);
+  box-shadow: 0 1px 3px rgba(53, 37, 20, 0.25);
+  opacity: 0.72;
+  pointer-events: none;
+}
+#entry-dialog::backdrop { background: transparent; }
 #entry-title { margin-top: 0; }
 /* 날짜를 누른 뒤 고르는 작업: 작성(C)·수정(U)·삭제(D) */
 #entry-actions { display: grid; gap: 8px; }
