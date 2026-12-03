@@ -141,9 +141,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Vary", "Accept-Encoding")
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
-        # 화면 글꼴(대구중구 읍성체)을 위해 글꼴에 한해서만 외부 주소 하나를 허용한다.
+        # 외부 접속은 화면 글꼴(대구중구 읍성체)과 Supabase DB만 허용한다.
         self.send_header(
-            "Content-Security-Policy", "default-src 'self'; font-src 'self' https://cdn.jsdelivr.net"
+            "Content-Security-Policy",
+            "default-src 'self'; font-src 'self' https://cdn.jsdelivr.net; "
+            "connect-src 'self' https://*.supabase.co",
         )
         self.end_headers()
         self.wfile.write(data)

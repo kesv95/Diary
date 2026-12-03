@@ -9,86 +9,27 @@ const filterForm = $("#filter-form");
 const logForm = $("#log-form");
 const reviewForm = $("#review-form");
 const seeDate = $("#see-date");
-let supabaseSessionPromise;
+
+/* ---------- Supabase 연결 (로그인 없음) ---------- */
 
 function supabaseSettings() {
   const url = (window.DIARY_SUPABASE_URL || "").replace(/\/+$/, "");
   const key = window.DIARY_SUPABASE_ANON_KEY || "";
-  if (!url || !key) throw new Error("Supabase 프로젝트 URL과 anon key를 먼저 설정하세요.");
+  if (!url || !key) throw new Error("Supabase 프로젝트 URL과 publishable(anon) key를 먼저 설정하세요.");
   return { url, key };
 }
 
-async function supabaseSession() {
-  const { url, key } = supabaseSettings();
-  const saved = JSON.parse(sessionStorage.getItem("diarySupabaseSession") || "null");
-  if (saved?.access_token && saved.expires_at > Date.now() / 1000 + 60) return saved;
-  if (!supabaseSessionPromise) {
-    supabaseSessionPromise = (async () => {
-      let session = saved;
-      if (session?.refresh_token) {
-        const refreshed = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
-          method: "POST", headers: { apikey: key, "Content-Type": "application/json" },
-          body: JSON.stringify({ refresh_token: session.refresh_token }),
-        });
-        if (refreshed.ok) session = await refreshed.json();
-        else session = null;
-      }
-      if (!session?.access_token) {
-        session = await requestSupabaseLogin(url, key);
-      }
-      session.expires_at ||= Math.floor(Date.now() / 1000) + (session.expires_in || 3600);
-      sessionStorage.setItem("diarySupabaseSession", JSON.stringify(session));
-      return session;
-    })().finally(() => { supabaseSessionPromise = null; });
+// DB가 거절한 이유(영문)를 화면에 보여 줄 말로 바꾼다.
+function supabaseErrorMessage(data, status) {
+  const message = data?.message || data?.msg || "";
+  if (data?.code === "23505") return "그 날짜의 회고가 이미 있습니다. 기존 회고를 수정하세요.";
+  if (data?.code === "23503") return "연결할 할 일을 찾을 수 없습니다.";
+  if (data?.code === "23514") {
+    if (message.includes('"reviews"')) return "회고 내용을 한 항목 이상 입력하세요.";
+    return "입력값을 확인하세요. 필수 항목, 글자 수, 시작일과 마감일의 순서를 확인해 주세요.";
   }
-  return supabaseSessionPromise;
-}
-
-function requestSupabaseLogin(url, key) {
-  const dialog = $("#supabase-login");
-  const form = $("#supabase-login-form");
-  const error = $("#supabase-login-error");
-  return new Promise((resolve, reject) => {
-    let finished = false;
-    error.textContent = "";
-    form.reset();
-  const cleanup = () => {
-    dialog.removeEventListener("close", onClose);
-    form.removeEventListener("submit", onSubmit);
-  };
-    const onClose = () => {
-    cleanup();
-      if (!finished) reject(new Error("Supabase 로그인이 취소되었습니다."));
-    };
-    const onSubmit = async (event) => {
-      event.preventDefault();
-      const button = form.querySelector('[type="submit"]');
-      button.disabled = true;
-      error.textContent = "";
-      try {
-        const response = await fetch(`${url}/auth/v1/token?grant_type=password`, {
-          method: "POST", headers: { apikey: key, "Content-Type": "application/json" },
-          body: JSON.stringify({ email: form.elements.email.value.trim(), password: form.elements.password.value }),
-        });
-        const session = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(session.msg || session.message || "이메일 또는 비밀번호를 확인하세요.");
-        session.expires_at ||= Math.floor(Date.now() / 1000) + (session.expires_in || 3600);
-        sessionStorage.setItem("diarySupabaseSession", JSON.stringify(session));
-        finished = true;
-        cleanup();
-        dialog.close();
-        resolve(session);
-      } catch (loginError) {
-        error.textContent = loginError.message;
-      } finally {
-        button.disabled = false;
-      }
-    };
-    dialog.addEventListener("close", onClose);
-    form.addEventListener("submit", onSubmit);
-    dialog.showModal();
-    form.elements.email.focus();
-  });
+  if (status === 401 || status === 403) return "DB 접근이 거절되었습니다. 키와 schema.sql 실행 여부를 확인하세요.";
+  return message || `Supabase 요청에 실패했습니다. (${status})`;
 }
 
 /* ---------- 공통 ---------- */
@@ -135,19 +76,16 @@ const PRIORITY_ORDER = { high: 1, medium: 2, low: 3 };
 
 async function supabaseRequest(table, query = "", method = "GET", body) {
   const { url, key } = supabaseSettings();
-  const session = await supabaseSession();
-  const headers = { apikey: key, Authorization: `Bearer ${session.access_token}` };
+  const headers = { apikey: key };
+  // 예전 형식의 anon key(JWT)만 Authorization에도 넣는다. 새 publishable key는 apikey로만 보낸다.
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (["POST", "PATCH"].includes(method)) headers.Prefer = "return=representation";
   const response = await fetch(`${url}/rest/v1/${table}${query}`, {
     method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) {
-    const message = data?.message || data?.msg || "Supabase 요청에 실패했습니다.";
-    if (response.status === 401) sessionStorage.removeItem("diarySupabaseSession");
-    throw new Error(message);
-  }
+  if (!response.ok) throw new Error(supabaseErrorMessage(data, response.status));
   return data;
 }
 

@@ -2,7 +2,7 @@
 
 계획(Plan)·실행(Do)·회고(See)를 연계하고 서버 DB에 저장하는 다이어리입니다.
 
-> 로컬 실행에는 로그인 기능이 없습니다. GitHub Pages 배포에서는 Supabase Auth 로그인이 필요하며, 각 계정은 RLS로 분리됩니다. Supabase의 service_role/secret 키는 프론트엔드에 넣지 마세요.
+> 로컬 실행과 GitHub Pages 배포 모두 **로그인이 없습니다.** 배포에서는 Supabase의 anon 권한으로 누구나 읽고 쓸 수 있습니다. Supabase의 service_role/secret 키는 프론트엔드에 넣지 마세요.
 
 ## 실행
 
@@ -12,7 +12,7 @@ python server.py
 
 브라우저에서 http://127.0.0.1:8000 을 엽니다. 데이터는 `data/diary.db`에 저장됩니다.
 
-GitHub Pages에서는 Supabase Auth와 PostgreSQL Data API를 사용합니다. 자세한 설정은 [DEPLOY.md](DEPLOY.md)를 참고하세요. 로컬 실행은 기존 Python 서버와 SQLite를 사용합니다.
+GitHub Pages에서는 Supabase PostgreSQL의 Data API를 로그인 없이 사용합니다. 자세한 설정은 [DEPLOY.md](DEPLOY.md)를 참고하세요. `static/config.js`가 비어 있으면 로컬 실행은 기존 Python 서버와 SQLite를 사용하고, 값을 채우면 로컬에서도 Supabase를 사용합니다.
 
 | 환경변수 | 기본값 | 설명 |
 |---|---|---|
