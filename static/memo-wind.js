@@ -43,15 +43,15 @@ function installMemoWind() {
     textureCanvas.height = 512;
     const ctx = textureCanvas.getContext("2d");
     const base = ctx.createLinearGradient(0, 0, 512, 512);
-    base.addColorStop(0, "#b69b5b");
-    base.addColorStop(0.48, "#a58a4f");
-    base.addColorStop(1, "#8c7542");
+    base.addColorStop(0, "#f5d98f");
+    base.addColorStop(0.48, "#edca71");
+    base.addColorStop(1, "#dfb85d");
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, 512, 512);
     for (const [x, y, radius, color] of [
-      [35, 48, 190, "rgba(74, 48, 20, .3)"],
-      [480, 430, 210, "rgba(68, 43, 20, .26)"],
-      [250, 265, 230, "rgba(228, 203, 138, .17)"],
+      [35, 48, 190, "rgba(139, 91, 33, .14)"],
+      [480, 430, 210, "rgba(128, 80, 27, .16)"],
+      [250, 265, 230, "rgba(255, 239, 184, .18)"],
     ]) {
       const stain = ctx.createRadialGradient(x, y, 2, x, y, radius);
       stain.addColorStop(0, color);
@@ -59,16 +59,16 @@ function installMemoWind() {
       ctx.fillStyle = stain;
       ctx.fillRect(0, 0, 512, 512);
     }
-    ctx.strokeStyle = "rgba(76, 55, 24, .24)";
+    ctx.strokeStyle = "rgba(130, 94, 37, .1)";
     ctx.lineWidth = 1;
-    for (let y = 62; y < 512; y += 34) {
+    for (let y = 62; y < 512; y += 32) {
       ctx.beginPath();
       ctx.moveTo(12, y);
       ctx.lineTo(500, y);
       ctx.stroke();
     }
-    ctx.globalAlpha = 0.16;
-    for (let i = 0; i < 6500; i += 1) {
+    ctx.globalAlpha = 0.1;
+    for (let i = 0; i < 9000; i += 1) {
       const shade = Math.random() > 0.5 ? 70 : 248;
       ctx.fillStyle = `rgba(${shade}, ${shade * 0.78}, ${shade * 0.48}, .35)`;
       ctx.fillRect(Math.random() * 512, Math.random() * 512, 1, 1);
