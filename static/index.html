@@ -6,6 +6,7 @@
   <title>Plan-Do-See 다이어리</title>
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script src="pageturn.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -215,7 +216,7 @@
   </dialog>
 
   <!-- 달력의 날짜를 누르면 열리는 작성·수정·삭제 창 -->
-  <dialog id="entry-dialog" aria-labelledby="entry-title">
+  <div id="entry-dialog" role="dialog" aria-modal="true" aria-labelledby="entry-title" hidden>
     <h2 id="entry-title"></h2>
   <!-- 날짜를 누르면 먼저 무엇을 할지 고른다. -->
   <div id="entry-actions" role="group" aria-label="무엇을 할까요" hidden>
@@ -288,6 +289,6 @@
     <button type="button" id="entry-back">← 다른 작업 고르기</button>
     <button type="button" class="entry-close entry-list-close">닫기</button>
   </div>
-  </dialog>
+  </div>
 </body>
 </html>

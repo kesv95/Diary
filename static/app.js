@@ -681,6 +681,87 @@ $("#cal-today").addEventListener("click", () => {
 const entryDialog = $("#entry-dialog");
 const KIND_LABEL = { task: "계획", log: "실행", review: "회고" };
 
+// 날짜 메모는 모달 대화상자가 아니라 책의 오른쪽 페이지 안에서 펼친다.
+const memoSheet = document.createElement("div");
+memoSheet.className = "memo-sheet";
+memoSheet.append(...entryDialog.childNodes);
+entryDialog.replaceChildren(memoSheet);
+$(".page").append(entryDialog);
+let memoClosing = false;
+let memoOpener = null;
+
+function openEntryMemo() {
+  memoClosing = false;
+  entryDialog.hidden = false;
+  entryDialog.setAttribute("aria-hidden", "false");
+  if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const page = $(".page");
+  const distance = Math.max(180, page.clientWidth * 0.42);
+  gsap.killTweensOf([memoSheet, entryDialog]);
+  gsap.set(memoSheet, { "--roll": 1, autoAlpha: 1 });
+  gsap.timeline()
+    .fromTo(memoSheet, {
+      x: distance,
+      scaleX: 0.065,
+      rotationY: 72,
+      rotationZ: 1.5,
+      transformPerspective: 1100,
+      transformOrigin: "right center",
+      boxShadow: "8px 5px 16px rgba(35, 21, 10, 0.42)",
+    }, {
+      x: 0,
+      scaleX: 1,
+      rotationY: 0,
+      rotationZ: 0,
+      boxShadow: "0 12px 24px rgba(35, 21, 10, 0.3)",
+      duration: 1.9,
+      ease: "power2.inOut",
+    }, 0)
+    .to(memoSheet, { "--roll": 0, duration: 1.55, ease: "power2.out" }, 0.32)
+    .fromTo(entryDialog, { backgroundColor: "rgba(38, 25, 13, 0.02)" }, {
+      backgroundColor: "rgba(38, 25, 13, 0.14)", duration: 0.65, ease: "power1.out",
+    }, 1.1);
+}
+
+function closeEntryMemo() {
+  if (entryDialog.hidden || memoClosing) return;
+  if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    entryDialog.hidden = true;
+    entryDialog.setAttribute("aria-hidden", "true");
+    memoOpener?.focus({ preventScroll: true });
+    return;
+  }
+  memoClosing = true;
+  gsap.killTweensOf([memoSheet, entryDialog]);
+  gsap.timeline({ onComplete: () => {
+      entryDialog.hidden = true;
+      entryDialog.setAttribute("aria-hidden", "true");
+      memoClosing = false;
+      memoOpener?.focus({ preventScroll: true });
+    } })
+    .to(memoSheet, {
+      x: Math.max(120, $(".page").clientWidth * 0.2),
+      scaleX: 0.08,
+      rotationY: 55,
+      autoAlpha: 0,
+      "--roll": 1,
+      duration: 0.32,
+      ease: "power2.in",
+    })
+    .to(entryDialog, { backgroundColor: "rgba(38, 25, 13, 0)", duration: 0.22 }, "<");
+}
+
+entryDialog.addEventListener("click", (event) => {
+  if (event.target === entryDialog) closeEntryMemo();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !entryDialog.hidden) {
+    event.preventDefault();
+    closeEntryMemo();
+  }
+});
+
 // 일정 종류별로 다른 것만 모아 둔다.
 const ENTRY_TYPES = {
   task: {
@@ -773,7 +854,10 @@ function showDialog(title, {
   $("#entry-back").hidden = actions;
   $(".entry-list-close").hidden = Boolean(form);
   $("#entry-error").textContent = "";
-  if (!entryDialog.open) entryDialog.showModal();
+  if (entryDialog.hidden || memoClosing) {
+    memoOpener = document.activeElement;
+    openEntryMemo();
+  }
 }
 
 // 같은 폼을 새로 쓰기와 수정에 함께 쓴다. id가 있으면 수정, 없으면 새로 쓰기다.
@@ -900,7 +984,7 @@ async function deleteEntry(kind, id) {
     // 아래 화면에서 같은 항목을 수정 중이었다면 닫는다.
     if (type.mainForm.dataset.editId === String(id)) endEdit(type.mainForm);
     await refresh();
-    entryDialog.close();
+    closeEntryMemo();
     showMessage("삭제했습니다.");
   } catch (error) {
     $("#entry-error").textContent = error.message;
@@ -920,7 +1004,7 @@ async function changeEntry(type, action, successText) {
     // 아래 화면에서 같은 항목을 수정 중이었다면, 예전 내용으로 덮어쓰지 않도록 닫는다.
     if (id && type.mainForm.dataset.editId === id) endEdit(type.mainForm);
     await refresh();
-    entryDialog.close();
+    closeEntryMemo();
     showMessage(successText);
   } catch (error) {
     $("#entry-error").textContent = error.message;
@@ -946,7 +1030,7 @@ for (const type of Object.values(ENTRY_TYPES)) {
   });
 }
 for (const close of entryDialog.querySelectorAll(".entry-close")) {
-  close.addEventListener("click", () => entryDialog.close());
+  close.addEventListener("click", closeEntryMemo);
 }
 
 /* ---------- 관리 창 ---------- */
