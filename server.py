@@ -1,6 +1,5 @@
 """Plan-Do-See 다이어리 서버. 실행: python server.py"""
 import gzip
-import hmac
 import json
 import os
 import re
@@ -15,12 +14,6 @@ import db
 import diary
 
 STATIC_DIR = db.BASE_DIR / "static"
-CORS_ORIGINS = {
-    origin.strip().rstrip("/")
-    for origin in os.environ.get("CORS_ORIGINS", "").split(",")
-    if origin.strip()
-}
-API_TOKEN = os.environ.get("DIARY_API_TOKEN", "")
 # 이 목록에 있는 파일만 제공한다. (DB 파일이나 소스 코드가 노출되지 않도록)
 STATIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -74,27 +67,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self):
         self._handle("DELETE")
 
-    def do_OPTIONS(self):
-        self._handle("OPTIONS")
-
     def _handle(self, method):
         url = urlsplit(self.path)
-        origin = self.headers.get("Origin", "").rstrip("/")
         try:
-            if method == "OPTIONS":
-                if origin not in CORS_ORIGINS:
-                    self._send_json(403, {"error": "허용되지 않은 웹사이트입니다."})
-                    return
-                self._send(204, b"", "text/plain; charset=utf-8", origin=origin)
-                return
-            if url.path.startswith("/api/") and API_TOKEN:
-                supplied = self.headers.get("Authorization", "")
-                if not hmac.compare_digest(supplied, f"Bearer {API_TOKEN}"):
-                    self._send_json(401, {"error": "API 접근 토큰이 필요합니다."})
-                    return
-            if origin and origin not in CORS_ORIGINS:
-                self._send_json(403, {"error": "허용되지 않은 웹사이트입니다."})
-                return
             if method == "GET" and url.path in STATIC_FILES:
                 name, content_type = STATIC_FILES[url.path]
                 # 글꼴은 크고 바뀌지 않으므로 브라우저에 보관해 새로고침 때 글자가 깜빡이지 않게 한다.
@@ -157,20 +132,13 @@ class Handler(BaseHTTPRequestHandler):
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self._send(status, data, "application/json; charset=utf-8")
 
-    def _send(self, status, data, content_type, cache="no-store", encoding=None, origin=None):
+    def _send(self, status, data, content_type, cache="no-store", encoding=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         if encoding:
             self.send_header("Content-Encoding", encoding)
             self.send_header("Vary", "Accept-Encoding")
-        origin = origin or self.headers.get("Origin", "").rstrip("/")
-        if origin and origin in CORS_ORIGINS:
-            self.send_header("Access-Control-Allow-Origin", origin)
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
-            self.send_header("Access-Control-Max-Age", "600")
-            self.send_header("Vary", "Origin")
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         # 화면 글꼴(대구중구 읍성체)을 위해 글꼴에 한해서만 외부 주소 하나를 허용한다.
@@ -197,8 +165,6 @@ def main():
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
     db.init_db()
-    if CORS_ORIGINS and not API_TOKEN:
-        sys.exit("CORS_ORIGINS를 설정할 때는 DIARY_API_TOKEN도 설정해야 합니다.")
     # 기본값은 이 PC에서만 접속 가능. 외부에 열려면 HOST=0.0.0.0 을 지정한다.
     host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "8000"))

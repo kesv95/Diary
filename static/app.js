@@ -9,20 +9,86 @@ const filterForm = $("#filter-form");
 const logForm = $("#log-form");
 const reviewForm = $("#review-form");
 const seeDate = $("#see-date");
-let apiTokenPromise;
+let supabaseSessionPromise;
 
-async function getApiToken() {
-  const cached = sessionStorage.getItem("diaryApiToken");
-  if (cached) return cached;
-  if (!apiTokenPromise) {
-    apiTokenPromise = Promise.resolve().then(() => {
-      const token = prompt("다이어리 API 접근 토큰을 입력하세요.")?.trim();
-      if (!token) throw new Error("API 접근 토큰이 필요합니다.");
-      sessionStorage.setItem("diaryApiToken", token);
-      return token;
-    }).finally(() => { apiTokenPromise = null; });
+function supabaseSettings() {
+  const url = (window.DIARY_SUPABASE_URL || "").replace(/\/+$/, "");
+  const key = window.DIARY_SUPABASE_ANON_KEY || "";
+  if (!url || !key) throw new Error("Supabase 프로젝트 URL과 anon key를 먼저 설정하세요.");
+  return { url, key };
+}
+
+async function supabaseSession() {
+  const { url, key } = supabaseSettings();
+  const saved = JSON.parse(sessionStorage.getItem("diarySupabaseSession") || "null");
+  if (saved?.access_token && saved.expires_at > Date.now() / 1000 + 60) return saved;
+  if (!supabaseSessionPromise) {
+    supabaseSessionPromise = (async () => {
+      let session = saved;
+      if (session?.refresh_token) {
+        const refreshed = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST", headers: { apikey: key, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: session.refresh_token }),
+        });
+        if (refreshed.ok) session = await refreshed.json();
+        else session = null;
+      }
+      if (!session?.access_token) {
+        session = await requestSupabaseLogin(url, key);
+      }
+      session.expires_at ||= Math.floor(Date.now() / 1000) + (session.expires_in || 3600);
+      sessionStorage.setItem("diarySupabaseSession", JSON.stringify(session));
+      return session;
+    })().finally(() => { supabaseSessionPromise = null; });
   }
-  return apiTokenPromise;
+  return supabaseSessionPromise;
+}
+
+function requestSupabaseLogin(url, key) {
+  const dialog = $("#supabase-login");
+  const form = $("#supabase-login-form");
+  const error = $("#supabase-login-error");
+  return new Promise((resolve, reject) => {
+    let finished = false;
+    error.textContent = "";
+    form.reset();
+  const cleanup = () => {
+    dialog.removeEventListener("close", onClose);
+    form.removeEventListener("submit", onSubmit);
+  };
+    const onClose = () => {
+    cleanup();
+      if (!finished) reject(new Error("Supabase 로그인이 취소되었습니다."));
+    };
+    const onSubmit = async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('[type="submit"]');
+      button.disabled = true;
+      error.textContent = "";
+      try {
+        const response = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+          method: "POST", headers: { apikey: key, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: form.elements.email.value.trim(), password: form.elements.password.value }),
+        });
+        const session = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(session.msg || session.message || "이메일 또는 비밀번호를 확인하세요.");
+        session.expires_at ||= Math.floor(Date.now() / 1000) + (session.expires_in || 3600);
+        sessionStorage.setItem("diarySupabaseSession", JSON.stringify(session));
+        finished = true;
+        cleanup();
+        dialog.close();
+        resolve(session);
+      } catch (loginError) {
+        error.textContent = loginError.message;
+      } finally {
+        button.disabled = false;
+      }
+    };
+    dialog.addEventListener("close", onClose);
+    form.addEventListener("submit", onSubmit);
+    dialog.showModal();
+    form.elements.email.focus();
+  });
 }
 
 /* ---------- 공통 ---------- */
@@ -42,24 +108,164 @@ function parseDate(text) {
 }
 
 async function api(method, url, body) {
-  const apiBase = (window.DIARY_API_BASE || "").replace(/\/+$/, "");
-  if (location.hostname === "kesv95.github.io" && !apiBase) {
-    throw new Error("API 서버가 아직 연결되지 않았습니다. 배포 설정을 확인하세요.");
-  }
+  if (window.DIARY_SUPABASE_URL) return supabaseApi(method, url, body);
+  if (location.hostname === "kesv95.github.io") throw new Error("Supabase 프로젝트 설정이 아직 연결되지 않았습니다.");
   const options = { method, headers: {} };
-  if (apiBase) options.headers.Authorization = `Bearer ${await getApiToken()}`;
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  const response = await fetch(`${apiBase}${url}`, options);
-  if (response.status === 401 && apiBase) {
-    sessionStorage.removeItem("diaryApiToken");
-    throw new Error("API 접근 토큰이 올바르지 않습니다. 페이지를 새로고침한 뒤 다시 입력하세요.");
-  }
+  const response = await fetch(url, options);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `요청 실패 (${response.status})`);
   return data;
+}
+
+const TASK_SORTS = {
+  due_asc: ["마감일 빠른 순", "마감일 없음은 맨 뒤 → 우선순위 높은 순 → 먼저 만든 순"],
+  due_desc: ["마감일 늦은 순", "마감일 없음은 맨 뒤 → 우선순위 높은 순 → 먼저 만든 순"],
+  priority_desc: ["우선순위 높은 순", "마감일 빠른 순(없음은 뒤) → 먼저 만든 순"],
+  priority_asc: ["우선순위 낮은 순", "마감일 빠른 순(없음은 뒤) → 먼저 만든 순"],
+  estimate_asc: ["예상 시간 짧은 순", "예상 시간 없음은 맨 뒤 → 먼저 만든 순"],
+  estimate_desc: ["예상 시간 긴 순", "예상 시간 없음은 맨 뒤 → 먼저 만든 순"],
+  created_desc: ["최근 만든 순", ""],
+  created_asc: ["먼저 만든 순", ""],
+};
+const PRIORITY_ORDER = { high: 1, medium: 2, low: 3 };
+
+async function supabaseRequest(table, query = "", method = "GET", body) {
+  const { url, key } = supabaseSettings();
+  const session = await supabaseSession();
+  const headers = { apikey: key, Authorization: `Bearer ${session.access_token}` };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (["POST", "PATCH"].includes(method)) headers.Prefer = "return=representation";
+  const response = await fetch(`${url}/rest/v1/${table}${query}`, {
+    method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = data?.message || data?.msg || "Supabase 요청에 실패했습니다.";
+    if (response.status === 401) sessionStorage.removeItem("diarySupabaseSession");
+    throw new Error(message);
+  }
+  return data;
+}
+
+function orderTasks(tasks, sort) {
+  const nullLast = (a, b, direction = 1) => a == null ? (b == null ? 0 : 1) : b == null ? -1 : (a < b ? -direction : a > b ? direction : 0);
+  const idAsc = (a, b) => a.id - b.id;
+  const due = (a, b, dir = 1) => nullLast(a.due_date, b.due_date, dir) || PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || idAsc(a, b);
+  const cmp = {
+    due_asc: (a, b) => due(a, b), due_desc: (a, b) => due(a, b, -1),
+    priority_desc: (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || due(a, b),
+    priority_asc: (a, b) => PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority] || due(a, b),
+    estimate_asc: (a, b) => nullLast(a.estimate_minutes, b.estimate_minutes) || idAsc(a, b),
+    estimate_desc: (a, b) => nullLast(a.estimate_minutes, b.estimate_minutes, -1) || idAsc(a, b),
+    created_desc: (a, b) => b.id - a.id, created_asc: idAsc,
+  }[sort] || ((a, b) => due(a, b));
+  return [...tasks].sort(cmp);
+}
+
+async function supabaseTasks(query) {
+  const [tasks, logs] = await Promise.all([
+    supabaseRequest("tasks", "?select=*&order=id.asc"),
+    supabaseRequest("do_logs", "?select=task_id,minutes"),
+  ]);
+  const actual = new Map();
+  for (const log of logs) actual.set(log.task_id, (actual.get(log.task_id) || 0) + log.minutes);
+  const all = tasks.map((task) => ({ ...task, actual_minutes: actual.get(task.id) || 0, tags: task.tags || [] }));
+  const todayValue = query.get("today") || today();
+  const needle = (query.get("q") || "").toLocaleLowerCase();
+  let filtered = all.filter((task) => {
+    if (needle && ![task.title, task.notes, ...task.tags].some((value) => (value || "").toLocaleLowerCase().includes(needle))) return false;
+    if (query.has("status") && task.status !== query.get("status")) return false;
+    if (query.has("priority") && task.priority !== query.get("priority")) return false;
+    if (query.has("tag") && !task.tags.includes(query.get("tag"))) return false;
+    const due = query.get("due");
+    if (due === "none" && task.due_date) return false;
+    if (due === "today" && task.due_date !== todayValue) return false;
+    if (due === "overdue" && !(task.due_date && task.due_date < todayValue && task.status !== "done")) return false;
+    if (due === "week") {
+      const end = new Date(`${todayValue}T00:00:00`); end.setDate(end.getDate() + 6);
+      if (!(task.due_date && task.due_date >= todayValue && task.due_date <= formatDate(end))) return false;
+    }
+    return true;
+  });
+  const sort = query.get("sort") || "due_asc";
+  filtered = orderTasks(filtered, sort);
+  return {
+    tasks: filtered, total: all.length, tags: [...new Set(all.flatMap((task) => task.tags))].sort(),
+    sort: { key: sort, label: TASK_SORTS[sort]?.[0] || TASK_SORTS.due_asc[0], detail: TASK_SORTS[sort]?.[1] || TASK_SORTS.due_asc[1] },
+    sort_options: Object.entries(TASK_SORTS).map(([key, value]) => ({ key, label: value[0] })),
+  };
+}
+
+async function supabaseLogs(date) {
+  const query = date ? `?select=*&log_date=eq.${encodeURIComponent(date)}&order=log_date.desc,id.desc` : "?select=*&order=log_date.desc,id.desc";
+  const [logs, tasks] = await Promise.all([
+    supabaseRequest("do_logs", query), supabaseRequest("tasks", "?select=id,title,estimate_minutes"),
+  ]);
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  return logs.filter((log) => byId.has(log.task_id)).map((log) => ({
+    ...log, task_title: byId.get(log.task_id).title, task_estimate_minutes: byId.get(log.task_id).estimate_minutes,
+  }));
+}
+
+async function supabaseApi(method, rawUrl, body) {
+  const requestUrl = new URL(rawUrl, location.origin);
+  const parts = requestUrl.pathname.split("/").filter(Boolean);
+  const resource = parts[1];
+  const id = parts[2];
+  const query = requestUrl.searchParams;
+  if (method === "GET" && resource === "tasks") return supabaseTasks(query);
+  if (method === "GET" && resource === "logs") return { logs: await supabaseLogs(query.get("date")) };
+  if (method === "GET" && resource === "reviews") {
+    return { reviews: await supabaseRequest("reviews", "?select=*&order=review_date.desc") };
+  }
+  if (method === "GET" && resource === "day") {
+    const date = query.get("date");
+    const [taskData, logs, reviews] = await Promise.all([
+      supabaseTasks(new URLSearchParams({ due: "today", today: date, sort: "priority_desc" })),
+      supabaseLogs(date),
+      supabaseRequest("reviews", `?select=*&review_date=eq.${encodeURIComponent(date)}&limit=1`),
+    ]);
+    const planned = taskData.tasks;
+    return {
+      date, planned, logs, review: reviews[0] || null,
+      totals: {
+        planned_count: planned.length,
+        done_count: planned.filter((task) => task.status === "done").length,
+        estimate_minutes: planned.reduce((sum, task) => sum + (task.estimate_minutes || 0), 0),
+        actual_minutes: logs.reduce((sum, log) => sum + log.minutes, 0),
+      },
+    };
+  }
+  const tables = { tasks: "tasks", logs: "do_logs", reviews: "reviews" };
+  const table = tables[resource];
+  if (!table) throw new Error("Supabase API 경로를 확인하세요.");
+  if (method === "POST") {
+    const rows = await supabaseRequest(table, "", "POST", body);
+    const row = rows[0];
+    if (resource === "tasks") return { ...row, actual_minutes: 0, tags: row.tags || [] };
+    if (resource === "logs") return (await supabaseLogs(row.log_date)).find((log) => log.id === row.id);
+    return row;
+  }
+  if (id && method === "PATCH") {
+    const rows = await supabaseRequest(table, `?id=eq.${encodeURIComponent(id)}`, "PATCH", body);
+    const row = rows[0];
+    if (!row) throw new Error("기록을 찾을 수 없습니다.");
+    if (resource === "tasks") {
+      const task = (await supabaseTasks(new URLSearchParams({ sort: "created_asc" }))).tasks.find((item) => item.id === row.id);
+      return task || row;
+    }
+    if (resource === "logs") return (await supabaseLogs(row.log_date)).find((log) => log.id === row.id);
+    return row;
+  }
+  if (id && method === "DELETE") {
+    await supabaseRequest(table, `?id=eq.${encodeURIComponent(id)}`, "DELETE");
+    return { deleted: Number(id) };
+  }
+  throw new Error("지원하지 않는 Supabase 요청입니다.");
 }
 
 // 관리 창이 열려 있으면 책의 알림이 가려지므로 창 안에도 같은 알림을 보여 준다.

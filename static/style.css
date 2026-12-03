@@ -641,6 +641,11 @@ header { position: relative; padding: 0 46px; text-align: center; }
 }
 #manage-dialog[open] { display: flex; flex-direction: column; height: min(720px, calc(100vh - 24px)); }
 #manage-dialog::backdrop { background: rgba(20, 10, 4, 0.55); }
+#supabase-login { width: min(420px, calc(100% - 32px)); border: 1px solid #8c6749; border-radius: 12px; padding: 24px; color: var(--ink); }
+#supabase-login::backdrop { background: rgba(20, 10, 4, 0.55); }
+#supabase-login-form { display: grid; gap: 14px; }
+#supabase-login-form label { display: grid; gap: 6px; }
+#supabase-login-error { min-height: 1.2em; color: var(--ink-red); }
 .manage-head {
   display: grid;
   grid-template-columns: 1fr auto;
