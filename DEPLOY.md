@@ -4,7 +4,7 @@ GitHub Pages는 화면 파일만 제공하므로, 이 앱의 `/api/...` 요청�
 
 ## API 서버 환경변수
 
-Python 웹 서비스를 만들고 저장소 `kesv95/Diary`의 `main` 브랜치에 연결합니다.
+`render.yaml`을 이용해 Render에서 Blueprint를 생성하고 저장소 `kesv95/Diary`의 `main` 브랜치에 연결합니다. Render의 무료 웹 서비스는 비활성 상태가 이어지면 잠들 수 있어 첫 요청이 늦게 응답할 수 있습니다.
 
 - Build command: `pip install -r requirements.txt`
 - Start command: `python server.py`
@@ -17,11 +17,11 @@ Python 웹 서비스를 만들고 저장소 `kesv95/Diary`의 `main` 브랜치�
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-`DATABASE_URL`과 `DIARY_API_TOKEN`은 호스팅 서비스의 비밀 환경변수로만 설정합니다. 저장소 파일이나 `static/config.js`에 넣지 마세요. Render 무료 PostgreSQL은 생성 30일 후 만료되고 무료 웹 서비스의 파일 시스템에는 SQLite 데이터가 보존되지 않으므로, 일기 데이터를 유지하려면 영구 DB를 사용해야 합니다.
+`DATABASE_URL`에는 Neon PostgreSQL 연결 주소를 넣고, `DIARY_API_TOKEN`에는 위 명령으로 만든 값을 넣습니다. 두 값은 Render의 비밀 환경변수로만 설정합니다. 저장소 파일이나 `static/config.js`에 넣지 마세요. Neon 무료 플랜은 시간 제한 없이 제공되지만 사용량 한도가 있으므로, 사용량과 데이터 백업을 확인하세요. Render 무료 PostgreSQL은 30일 후 만료되고 무료 웹 서비스의 로컬 파일 시스템은 영구 저장소가 아니므로 이 구성에서는 Neon을 DB로 사용합니다.
 
 ## 프론트엔드 연결
 
-API 서비스의 HTTPS 주소를 `static/config.js`에 입력합니다.
+Render에서 서비스가 생성되면 서비스의 HTTPS 주소를 `static/config.js`에 입력합니다.
 
 ```js
 window.DIARY_API_BASE = "https://your-api.example.com";
