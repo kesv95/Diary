@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.env
+.env.*
+!.env.example
+
+# Local diary data and SQLite sidecar files
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Test, type-checker, and coverage output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environment and editor/OS files
+.python-version
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

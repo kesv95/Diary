@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360">
+  <!-- 가죽 질감: 노이즈를 높낮이로 삼아 빛을 비춰 가죽의 잔주름을 만든다. -->
+  <filter id="leather" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.075" numOctaves="4" seed="11" stitchTiles="stitch" result="noise"/>
+    <feDiffuseLighting in="noise" surfaceScale="2.4" diffuseConstant="1" lighting-color="#75442a">
+      <feDistantLight azimuth="135" elevation="55"/>
+    </feDiffuseLighting>
+  </filter>
+  <rect width="360" height="360" filter="url(#leather)"/>
+</svg>

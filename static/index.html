@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan-Do-See 다이어리</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/pageturn.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- 처음 열 때 보이는 책 펼침 장면 (장식이므로 화면 낭독기에는 숨긴다) -->
+  <div id="book-intro" aria-hidden="true">
+    <div class="book">
+      <div class="book-back"></div>
+      <div class="book-page">
+        <span>오늘도<br>계획하고, 실행하고,<br>돌아보기</span>
+      </div>
+      <div class="leaf leaf-1"></div>
+      <div class="leaf leaf-2"></div>
+      <div class="leaf leaf-3"></div>
+      <div class="cover">
+        <div class="cover-front">
+          <div class="emblem">
+            <span class="emblem-title">Plan · Do · See</span>
+            <span class="emblem-sub">DIARY</span>
+          </div>
+          <span class="strap"></span>
+        </div>
+        <div class="cover-inside"><div class="endpaper"></div></div>
+      </div>
+    </div>
+    <p class="intro-hint">화면을 누르면 바로 열립니다</p>
+  </div>
+
+  <div class="journal">
+  <!-- 오른쪽 책 두께에 붙인 인덱스 스티커 -->
+  <nav class="index-tabs" aria-label="Plan · Do · See">
+    <button type="button" data-tab="plan">Plan 계획</button>
+    <button type="button" data-tab="do">Do 실행</button>
+    <button type="button" data-tab="see">See 회고</button>
+  </nav>
+  <!-- 왼쪽 면: 넘긴 장이 쌓이는 곳. 내용은 pageturn.js가 그린다. -->
+  <div class="turned" aria-hidden="true"></div>
+  <!-- 오른쪽에 남은 장들의 두께 -->
+  <div class="remaining" aria-hidden="true"></div>
+  <div class="page">
+  <span class="ribbon" aria-hidden="true"></span>
+  <div class="page-scroll">
+  <div class="page-body">
+  <header>
+    <button type="button" id="manage-open" aria-haspopup="dialog" aria-controls="manage-dialog">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+        <circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" />
+      </svg>
+    </button>
+    <h1>Plan-Do-See 다이어리</h1>
+    <p id="today-line"></p>
+    <p id="message" role="status" aria-live="polite"></p>
+  </header>
+
+  <details id="calendar" open>
+    <summary>달력</summary>
+    <div class="cal-head">
+      <h2 id="cal-title" aria-live="polite"></h2>
+      <button type="button" id="cal-today">오늘</button>
+    </div>
+    <div class="cal-weekdays" aria-hidden="true">
+      <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+    </div>
+    <div id="cal-grid" class="cal-grid"></div>
+    <p class="cal-legend">
+      <span class="mark plan">계획</span> 마감인 할 일 (완료/전체)
+      <span class="mark do">실행</span> 실제 시간(분)
+      <span class="mark see">회고</span> 작성함
+      <span class="span-sample" aria-hidden="true"></span> 여러 날 계획
+    </p>
+  </details>
+  </div>
+  </div>
+
+  <p class="pager" id="page-number" aria-live="polite"></p>
+  </div>
+  <!-- 책 가장자리: 누르거나 끌어서 장을 넘긴다. -->
+  <button type="button" class="edge edge-prev" aria-label="이전 장 넘기기" title="누르거나 끌어서 이전 장" hidden></button>
+  <button type="button" class="edge edge-next" aria-label="다음 장 넘기기" title="누르거나 끌어서 다음 장"></button>
+  </div>
+
+  <!-- 우측 상단 아이콘으로 여는 관리 창: 현재 탭의 입력·검색·목록·회고 -->
+  <dialog id="manage-dialog" aria-labelledby="manage-title">
+    <div class="manage-head">
+      <h2 id="manage-title"></h2>
+      <button type="button" id="manage-close">닫기</button>
+      <div class="manage-tabs" role="group" aria-label="관리할 내용">
+        <button type="button" data-go="plan">Plan 계획</button>
+        <button type="button" data-go="do">Do 실행</button>
+        <button type="button" data-go="see">See 회고</button>
+      </div>
+      <p id="manage-message" role="status" aria-live="polite"></p>
+    </div>
+    <div class="manage-body">
+  <main>
+    <!-- Plan -->
+    <section id="tab-plan">
+      <form id="task-form">
+        <fieldset>
+          <legend id="task-form-title">새 할 일</legend>
+          <label>할 일 내용 <input name="title" maxlength="200" required></label>
+          <label>메모 <textarea name="notes" maxlength="2000" rows="2"></textarea></label>
+          <div class="row">
+            <label>시작일 (선택) <input name="start_date" type="date"></label>
+            <label>마감일 <input name="due_date" type="date"></label>
+            <label>우선순위
+              <select name="priority">
+                <option value="high">높음</option>
+                <option value="medium" selected>보통</option>
+                <option value="low">낮음</option>
+              </select>
+            </label>
+            <label>예상 시간(분) <input name="estimate_minutes" type="number" min="1" max="100000" step="1"></label>
+          </div>
+          <label>태그 (쉼표로 구분) <input name="tags" placeholder="예: 과제, 공부"></label>
+          <button type="submit">저장</button>
+          <button type="button" class="cancel" hidden>수정 취소</button>
+        </fieldset>
+      </form>
+
+      <form id="filter-form">
+        <fieldset>
+          <legend>검색 · 필터 · 정렬</legend>
+          <label>검색 <input name="q" type="search" maxlength="100" placeholder="내용, 메모, 태그"></label>
+          <div class="row">
+          <label>상태
+            <select name="status">
+              <option value="">전체</option>
+              <option value="in_progress">진행 중</option>
+              <option value="done">완료</option>
+            </select>
+          </label>
+          <label>우선순위
+            <select name="priority">
+              <option value="">전체</option>
+              <option value="high">높음</option>
+              <option value="medium">보통</option>
+              <option value="low">낮음</option>
+            </select>
+          </label>
+          <label>태그 <select name="tag"><option value="">전체</option></select></label>
+          <label>마감일
+            <select name="due">
+              <option value="">전체</option>
+              <option value="overdue">기한 지남(미완료)</option>
+              <option value="today">오늘</option>
+              <option value="week">오늘부터 7일</option>
+              <option value="none">마감일 없음</option>
+            </select>
+          </label>
+          <label>정렬 <select name="sort"></select></label>
+          </div>
+          <button type="reset">조건 초기화</button>
+        </fieldset>
+      </form>
+
+      <p id="task-summary"></p>
+      <ul id="task-list"></ul>
+    </section>
+
+    <!-- Do -->
+    <section id="tab-do" hidden>
+      <form id="log-form">
+        <fieldset>
+          <legend id="log-form-title">새 실행 기록</legend>
+          <label>할 일 <select name="task_id" required></select></label>
+          <div class="row">
+            <label>실행 날짜 <input name="log_date" type="date" required></label>
+            <label>실제 시간(분) <input name="minutes" type="number" min="1" max="100000" step="1" required></label>
+          </div>
+          <label>실행 내용 <textarea name="content" maxlength="2000" rows="3" required></textarea></label>
+          <button type="submit">저장</button>
+          <button type="button" class="cancel" hidden>수정 취소</button>
+        </fieldset>
+      </form>
+      <ul id="log-list"></ul>
+    </section>
+
+    <!-- See -->
+    <section id="tab-see" hidden>
+      <label class="see-date">돌아볼 날짜 <input id="see-date" type="date"></label>
+      <h2>계획 대비 실행</h2>
+      <p id="day-totals"></p>
+      <h3>이 날이 마감인 계획</h3>
+      <ul id="day-planned"></ul>
+      <h3>이 날의 실행 기록</h3>
+      <ul id="day-logs"></ul>
+
+      <form id="review-form">
+        <fieldset>
+          <legend id="review-form-title">회고 작성</legend>
+          <label>회고 날짜 <input name="review_date" type="date" required></label>
+          <label>잘한 점 <textarea name="good" maxlength="2000" rows="2"></textarea></label>
+          <label>아쉬운 점 <textarea name="problem" maxlength="2000" rows="2"></textarea></label>
+          <label>다음 행동 <textarea name="next_action" maxlength="2000" rows="2"></textarea></label>
+          <button type="submit">저장</button>
+          <button type="button" class="cancel" hidden>수정 취소</button>
+          <button type="button" id="next-to-task">다음 행동을 새 할 일로 옮기기</button>
+        </fieldset>
+      </form>
+      <h2>지난 회고</h2>
+      <ul id="review-list"></ul>
+    </section>
+  </main>
+    </div>
+  </dialog>
+
+  <!-- 달력의 날짜를 누르면 열리는 작성·수정·삭제 창 -->
+  <dialog id="entry-dialog" aria-labelledby="entry-title">
+    <h2 id="entry-title"></h2>
+  <!-- 날짜를 누르면 먼저 무엇을 할지 고른다. -->
+  <div id="entry-actions" role="group" aria-label="무엇을 할까요" hidden>
+    <button type="button" data-action="create"><strong>새로 작성 (C)</strong><span>계획 · 실행 기록 · 회고를 새로 씁니다.</span></button>
+    <button type="button" data-action="update"><strong>수정 (U)</strong><span>등록된 일정을 골라 고칩니다.</span></button>
+    <button type="button" data-action="delete" class="danger"><strong>삭제 (D)</strong><span>등록된 일정을 골라 지웁니다.</span></button>
+  </div>
+    <ul id="entry-list" aria-label="등록된 일정"></ul>
+    <div id="entry-kinds" role="group" aria-label="새로 쓸 종류" hidden>
+      <button type="button" data-kind="task">새 계획</button>
+      <button type="button" data-kind="log">새 실행</button>
+      <button type="button" data-kind="review">회고</button>
+    </div>
+    <p id="entry-note"></p>
+
+    <form id="entry-task" hidden>
+      <label>할 일 내용 <input name="title" maxlength="200" required></label>
+      <label>메모 <textarea name="notes" maxlength="2000" rows="2"></textarea></label>
+      <div class="row">
+        <label>시작일 (선택) <input name="start_date" type="date"></label>
+        <label>마감일 <input name="due_date" type="date"></label>
+        <label>상태
+          <select name="status">
+            <option value="in_progress">진행 중</option>
+            <option value="done">완료</option>
+          </select>
+        </label>
+        <label>우선순위
+          <select name="priority">
+            <option value="high">높음</option>
+            <option value="medium" selected>보통</option>
+            <option value="low">낮음</option>
+          </select>
+        </label>
+        <label>예상 시간(분) <input name="estimate_minutes" type="number" min="1" max="100000" step="1"></label>
+      </div>
+      <label>태그 (쉼표로 구분) <input name="tags"></label>
+      <div class="entry-buttons">
+        <button type="submit">수정 저장</button>
+        <button type="button" class="entry-close">닫기</button>
+      </div>
+    </form>
+
+    <form id="entry-log" hidden>
+      <label>할 일 <select name="task_id" required></select></label>
+      <div class="row">
+        <label>실행 날짜 <input name="log_date" type="date" required></label>
+        <label>실제 시간(분) <input name="minutes" type="number" min="1" max="100000" step="1" required></label>
+      </div>
+      <label>실행 내용 <textarea name="content" maxlength="2000" rows="3" required></textarea></label>
+      <div class="entry-buttons">
+        <button type="submit">수정 저장</button>
+        <button type="button" class="entry-close">닫기</button>
+      </div>
+    </form>
+
+    <form id="entry-review" hidden>
+      <label>회고 날짜 <input name="review_date" type="date" required></label>
+      <label>잘한 점 <textarea name="good" maxlength="2000" rows="2"></textarea></label>
+      <label>아쉬운 점 <textarea name="problem" maxlength="2000" rows="2"></textarea></label>
+      <label>다음 행동 <textarea name="next_action" maxlength="2000" rows="2"></textarea></label>
+      <div class="entry-buttons">
+        <button type="submit">수정 저장</button>
+        <button type="button" class="entry-close">닫기</button>
+      </div>
+    </form>
+
+    <p id="entry-error" role="alert"></p>
+    <div class="entry-footer">
+    <button type="button" id="entry-back">← 다른 작업 고르기</button>
+    <button type="button" class="entry-close entry-list-close">닫기</button>
+  </div>
+  </dialog>
+</body>
+</html>

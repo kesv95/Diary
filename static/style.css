@@ -1,0 +1,1180 @@
+/* 낡은 종이 다이어리 테마. 화면 글꼴(대구중구 읍성체)만 외부(cdn.jsdelivr.net)에서 불러오고,
+   나머지는 static/ 안의 파일만 사용한다. */
+/* 화면 글꼴: 대구중구 읍성체. 눈누가 안내하는 웹폰트 주소를 그대로 쓴다.
+   외부 주소는 server.py의 CSP(font-src)에서도 허용해야 한다.
+   보통 굵기 하나뿐이라 굵은 글자는 브라우저가 합성한다. */
+@font-face {
+    font-family: 'DaeguJungGuEupseong';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/DaeguJungguEubseong.woff2') format('woff2');
+    font-weight: normal;
+    font-display: swap;
+    /* 이 글꼴은 드문 한글 8,000여 자가 '모양 없는 빈 글자'로 들어 있어, 그대로 쓰면 입력한 글자가
+       보이지 않는다. 그래서 한글은 자주 쓰는 2,350자(KS X 1001)만 이 글꼴로 쓰고
+       나머지는 대체 글꼴로 보이게 한다. */
+    unicode-range:
+        U+0000-ABFF, U+AC00-AC01, U+AC04, U+AC07-AC0A, U+AC10-AC17, U+AC19-AC1D, U+AC20, U+AC24,
+        U+AC2C-AC2D, U+AC2F-AC31, U+AC38-AC39, U+AC3C, U+AC40, U+AC4B, U+AC4D, U+AC54, U+AC58,
+        U+AC5C, U+AC70-AC71, U+AC74, U+AC77-AC78, U+AC7A, U+AC80-AC81, U+AC83-AC86, U+AC89-AC8C,
+        U+AC90, U+AC94, U+AC9C-AC9D, U+AC9F-ACA1, U+ACA8-ACAA, U+ACAC, U+ACAF-ACB0, U+ACB8-ACB9,
+        U+ACBB-ACBD, U+ACC1, U+ACC4, U+ACC8, U+ACCC, U+ACD5, U+ACD7, U+ACE0-ACE1, U+ACE4,
+        U+ACE7-ACE8, U+ACEA, U+ACEC, U+ACEF-ACF1, U+ACF3, U+ACF5-ACF6, U+ACFC-ACFD, U+AD00, U+AD04,
+        U+AD06, U+AD0C-AD0D, U+AD0F, U+AD11, U+AD18, U+AD1C, U+AD20, U+AD29, U+AD2C-AD2D,
+        U+AD34-AD35, U+AD38, U+AD3C, U+AD44-AD45, U+AD47, U+AD49, U+AD50, U+AD54, U+AD58, U+AD61,
+        U+AD63, U+AD6C-AD6D, U+AD70, U+AD73-AD76, U+AD7B-AD7D, U+AD7F, U+AD81-AD82, U+AD88-AD89,
+        U+AD8C, U+AD90, U+AD9C-AD9D, U+ADA4, U+ADB7, U+ADC0-ADC1, U+ADC4, U+ADC8, U+ADD0-ADD1,
+        U+ADD3, U+ADDC, U+ADE0, U+ADE4, U+ADF8-ADF9, U+ADFC, U+ADFF-AE01, U+AE08-AE09, U+AE0B,
+        U+AE0D, U+AE14, U+AE30-AE31, U+AE34, U+AE37-AE38, U+AE3A, U+AE40-AE41, U+AE43, U+AE45-AE46,
+        U+AE4A, U+AE4C-AE4E, U+AE50, U+AE54, U+AE56, U+AE5C-AE5D, U+AE5F-AE61, U+AE65, U+AE68-AE69,
+        U+AE6C, U+AE70, U+AE78-AE79, U+AE7B-AE7D, U+AE84-AE85, U+AE8C, U+AEBC-AEBE, U+AEC0, U+AEC4,
+        U+AECC-AECD, U+AECF-AED1, U+AED8-AED9, U+AEDC, U+AEE8, U+AEEB, U+AEED, U+AEF4, U+AEF8,
+        U+AEFC, U+AF07-AF08, U+AF0D, U+AF10, U+AF2C-AF2D, U+AF30, U+AF32, U+AF34, U+AF3C-AF3D,
+        U+AF3F, U+AF41-AF43, U+AF48-AF49, U+AF50, U+AF5C-AF5D, U+AF64-AF65, U+AF79, U+AF80, U+AF84,
+        U+AF88, U+AF90-AF91, U+AF95, U+AF9C, U+AFB8-AFB9, U+AFBC, U+AFC0, U+AFC7-AFC9, U+AFCB,
+        U+AFCD-AFCE, U+AFD4, U+AFDC, U+AFE8-AFE9, U+AFF0-AFF1, U+AFF4, U+AFF8, U+B000-B001, U+B004,
+        U+B00C, U+B010, U+B014, U+B01C-B01D, U+B028, U+B044-B045, U+B048, U+B04A, U+B04C, U+B04E,
+        U+B053-B055, U+B057, U+B059, U+B05D, U+B07C-B07D, U+B080, U+B084, U+B08C-B08D, U+B08F,
+        U+B091, U+B098-B09A, U+B09C, U+B09F-B0A2, U+B0A8-B0A9, U+B0AB-B0AF, U+B0B1, U+B0B3-B0B5,
+        U+B0B8, U+B0BC, U+B0C4-B0C5, U+B0C7-B0C9, U+B0D0-B0D1, U+B0D4, U+B0D8, U+B0E0, U+B0E5,
+        U+B108-B109, U+B10B-B10C, U+B110, U+B112-B113, U+B118-B119, U+B11B-B11D, U+B123-B125, U+B128,
+        U+B12C, U+B134-B135, U+B137-B139, U+B140-B141, U+B144, U+B148, U+B150-B151, U+B154-B155,
+        U+B158, U+B15C, U+B160, U+B178-B179, U+B17C, U+B180, U+B182, U+B188-B189, U+B18B, U+B18D,
+        U+B192-B194, U+B198, U+B19C, U+B1A8, U+B1CC, U+B1D0, U+B1D4, U+B1DC-B1DD, U+B1DF,
+        U+B1E8-B1E9, U+B1EC, U+B1F0, U+B1F9, U+B1FB, U+B1FD, U+B204-B205, U+B208, U+B20B-B20C,
+        U+B214-B215, U+B217, U+B219, U+B220, U+B234, U+B23C, U+B258, U+B25C, U+B260, U+B268-B269,
+        U+B274-B275, U+B27C, U+B284-B285, U+B289, U+B290-B291, U+B294, U+B298-B29A, U+B2A0-B2A1,
+        U+B2A3, U+B2A5-B2A6, U+B2AA, U+B2AC, U+B2B0, U+B2B4, U+B2C8-B2C9, U+B2CC, U+B2D0, U+B2D2,
+        U+B2D8-B2D9, U+B2DB, U+B2DD, U+B2E2, U+B2E4-B2E6, U+B2E8, U+B2EB-B2EF, U+B2F3-B2F5,
+        U+B2F7-B2FB, U+B2FF-B301, U+B304, U+B308, U+B310-B311, U+B313-B315, U+B31C, U+B354-B356,
+        U+B358, U+B35B-B35C, U+B35E-B35F, U+B364-B365, U+B367, U+B369, U+B36B, U+B36E, U+B370-B371,
+        U+B374, U+B378, U+B380-B381, U+B383-B385, U+B38C, U+B390, U+B394, U+B3A0-B3A1, U+B3A8,
+        U+B3AC, U+B3C4-B3C5, U+B3C8, U+B3CB-B3CC, U+B3CE, U+B3D0, U+B3D4-B3D5, U+B3D7, U+B3D9,
+        U+B3DB, U+B3DD, U+B3E0, U+B3E4, U+B3E8, U+B3FC, U+B410, U+B418, U+B41C, U+B420, U+B428-B429,
+        U+B42B, U+B434, U+B450-B451, U+B454, U+B458, U+B460-B461, U+B463, U+B465, U+B46C, U+B480,
+        U+B488, U+B49D, U+B4A4, U+B4A8, U+B4AC, U+B4B5, U+B4B7, U+B4B9, U+B4C0, U+B4C4, U+B4C8,
+        U+B4D0, U+B4D5, U+B4DC-B4DD, U+B4E0, U+B4E3-B4E4, U+B4E6, U+B4EC-B4ED, U+B4EF, U+B4F1,
+        U+B4F8, U+B514-B515, U+B518, U+B51B-B51C, U+B524-B525, U+B527-B52A, U+B530-B531, U+B534,
+        U+B538, U+B540-B541, U+B543-B545, U+B54B-B54D, U+B550, U+B554, U+B55C-B55D, U+B55F-B561,
+        U+B5A0-B5A1, U+B5A4, U+B5A8, U+B5AA-B5AB, U+B5B0-B5B1, U+B5B3-B5B5, U+B5BB-B5BD, U+B5C0,
+        U+B5C4, U+B5CC-B5CD, U+B5CF-B5D1, U+B5D8, U+B5EC, U+B610-B611, U+B614, U+B618, U+B625,
+        U+B62C, U+B634, U+B648, U+B664, U+B668, U+B69C-B69D, U+B6A0, U+B6A4, U+B6AB-B6AC, U+B6B1,
+        U+B6D4, U+B6F0, U+B6F4, U+B6F8, U+B700-B701, U+B705, U+B728-B729, U+B72C, U+B72F-B730,
+        U+B738-B739, U+B73B, U+B744, U+B748, U+B74C, U+B754-B755, U+B760, U+B764, U+B768,
+        U+B770-B771, U+B773, U+B775, U+B77C-B77D, U+B780, U+B784, U+B78C-B78D, U+B78F-B792,
+        U+B796-B799, U+B79C, U+B7A0, U+B7A8-B7A9, U+B7AB-B7AD, U+B7B4-B7B5, U+B7B8, U+B7C7, U+B7C9,
+        U+B7EC-B7ED, U+B7F0, U+B7F4, U+B7FC-B7FD, U+B7FF-B801, U+B807-B809, U+B80C, U+B810,
+        U+B818-B819, U+B81B, U+B81D, U+B824-B825, U+B828, U+B82C, U+B834-B835, U+B837-B839, U+B840,
+        U+B844, U+B851, U+B853, U+B85C-B85D, U+B860, U+B864, U+B86C-B86D, U+B86F, U+B871, U+B878,
+        U+B87C, U+B88D, U+B8A8, U+B8B0, U+B8B4, U+B8B8, U+B8C0-B8C1, U+B8C3, U+B8C5, U+B8CC, U+B8D0,
+        U+B8D4, U+B8DD, U+B8DF, U+B8E1, U+B8E8-B8E9, U+B8EC, U+B8F0, U+B8F8-B8F9, U+B8FB, U+B8FD,
+        U+B904, U+B918, U+B920, U+B93C-B93D, U+B940, U+B944, U+B94C, U+B94F, U+B951, U+B958-B959,
+        U+B95C, U+B960, U+B968-B969, U+B96B, U+B96D, U+B974-B975, U+B978, U+B97C, U+B984-B985,
+        U+B987, U+B989-B98A, U+B98D-B98E, U+B9AC-B9AD, U+B9B0, U+B9B4, U+B9BC-B9BD, U+B9BF, U+B9C1,
+        U+B9C8-B9C9, U+B9CC, U+B9CE-B9D2, U+B9D8-B9D9, U+B9DB, U+B9DD-B9DE, U+B9E1, U+B9E3-B9E5,
+        U+B9E8, U+B9EC, U+B9F4-B9F5, U+B9F7-B9FA, U+BA00-BA01, U+BA08, U+BA15, U+BA38-BA39, U+BA3C,
+        U+BA40, U+BA42, U+BA48-BA49, U+BA4B, U+BA4D-BA4E, U+BA53-BA55, U+BA58, U+BA5C, U+BA64-BA65,
+        U+BA67-BA69, U+BA70-BA71, U+BA74, U+BA78, U+BA83-BA85, U+BA87, U+BA8C, U+BAA8-BAA9,
+        U+BAAB-BAAC, U+BAB0, U+BAB2, U+BAB8-BAB9, U+BABB, U+BABD, U+BAC4, U+BAC8, U+BAD8-BAD9,
+        U+BAFC, U+BB00, U+BB04, U+BB0D, U+BB0F, U+BB11, U+BB18, U+BB1C, U+BB20, U+BB29, U+BB2B,
+        U+BB34-BB36, U+BB38, U+BB3B-BB3E, U+BB44-BB45, U+BB47, U+BB49, U+BB4D, U+BB4F-BB50, U+BB54,
+        U+BB58, U+BB61, U+BB63, U+BB6C, U+BB88, U+BB8C, U+BB90, U+BBA4, U+BBA8, U+BBAC, U+BBB4,
+        U+BBB7, U+BBC0, U+BBC4, U+BBC8, U+BBD0, U+BBD3, U+BBF8-BBF9, U+BBFC, U+BBFF-BC00, U+BC02,
+        U+BC08-BC09, U+BC0B-BC0D, U+BC0F, U+BC11, U+BC14-BC18, U+BC1B-BC1F, U+BC24-BC25, U+BC27,
+        U+BC29, U+BC2D, U+BC30-BC31, U+BC34, U+BC38, U+BC40-BC41, U+BC43-BC45, U+BC49, U+BC4C-BC4D,
+        U+BC50, U+BC5D, U+BC84-BC85, U+BC88, U+BC8B-BC8C, U+BC8E, U+BC94-BC95, U+BC97, U+BC99-BC9A,
+        U+BCA0-BCA1, U+BCA4, U+BCA7-BCA8, U+BCB0-BCB1, U+BCB3-BCB5, U+BCBC-BCBD, U+BCC0, U+BCC4,
+        U+BCCD, U+BCCF-BCD1, U+BCD5, U+BCD8, U+BCDC, U+BCF4-BCF6, U+BCF8, U+BCFC, U+BD04-BD05,
+        U+BD07, U+BD09, U+BD10, U+BD14, U+BD24, U+BD2C, U+BD40, U+BD48-BD49, U+BD4C, U+BD50,
+        U+BD58-BD59, U+BD64, U+BD68, U+BD80-BD81, U+BD84, U+BD87-BD8A, U+BD90-BD91, U+BD93, U+BD95,
+        U+BD99-BD9A, U+BD9C, U+BDA4, U+BDB0, U+BDB8, U+BDD4-BDD5, U+BDD8, U+BDDC, U+BDE9, U+BDF0,
+        U+BDF4, U+BDF8, U+BE00, U+BE03, U+BE05, U+BE0C-BE0D, U+BE10, U+BE14, U+BE1C-BE1D, U+BE1F,
+        U+BE44-BE45, U+BE48, U+BE4C, U+BE4E, U+BE54-BE55, U+BE57, U+BE59-BE5B, U+BE60-BE61, U+BE64,
+        U+BE68, U+BE6A, U+BE70-BE71, U+BE73-BE75, U+BE7B-BE7D, U+BE80, U+BE84, U+BE8C-BE8D,
+        U+BE8F-BE91, U+BE98-BE99, U+BEA8, U+BED0-BED1, U+BED4, U+BED7-BED8, U+BEE0, U+BEE3-BEE5,
+        U+BEEC, U+BF01, U+BF08-BF09, U+BF18-BF19, U+BF1B-BF1D, U+BF40-BF41, U+BF44, U+BF48,
+        U+BF50-BF51, U+BF55, U+BF94, U+BFB0, U+BFC5, U+BFCC-BFCD, U+BFD0, U+BFD4, U+BFDC, U+BFDF,
+        U+BFE1, U+C03C, U+C051, U+C058, U+C05C, U+C060, U+C068-C069, U+C090-C091, U+C094, U+C098,
+        U+C0A0-C0A1, U+C0A3, U+C0A5, U+C0AC-C0AD, U+C0AF-C0B0, U+C0B3-C0B6, U+C0BC-C0BD, U+C0BF-C0C1,
+        U+C0C5, U+C0C8-C0C9, U+C0CC, U+C0D0, U+C0D8-C0D9, U+C0DB-C0DD, U+C0E4-C0E5, U+C0E8, U+C0EC,
+        U+C0F4-C0F5, U+C0F7, U+C0F9, U+C100, U+C104, U+C108, U+C110, U+C115, U+C11C-C120,
+        U+C123-C124, U+C126-C127, U+C12C-C12D, U+C12F-C131, U+C136, U+C138-C139, U+C13C, U+C140,
+        U+C148-C149, U+C14B-C14D, U+C154-C155, U+C158, U+C15C, U+C164-C165, U+C167-C169, U+C170,
+        U+C174, U+C178, U+C185, U+C18C-C18E, U+C190, U+C194, U+C196, U+C19C-C19D, U+C19F, U+C1A1,
+        U+C1A5, U+C1A8-C1A9, U+C1AC, U+C1B0, U+C1BD, U+C1C4, U+C1C8, U+C1CC, U+C1D4, U+C1D7-C1D8,
+        U+C1E0, U+C1E4, U+C1E8, U+C1F0-C1F1, U+C1F3, U+C1FC-C1FD, U+C200, U+C204, U+C20C-C20D,
+        U+C20F, U+C211, U+C218-C219, U+C21C, U+C21F-C220, U+C228-C229, U+C22B, U+C22D, U+C22F,
+        U+C231-C232, U+C234, U+C248, U+C250-C251, U+C254, U+C258, U+C260, U+C265, U+C26C-C26D,
+        U+C270, U+C274, U+C27C-C27D, U+C27F, U+C281, U+C288-C289, U+C290, U+C298, U+C29B, U+C29D,
+        U+C2A4-C2A5, U+C2A8, U+C2AC-C2AD, U+C2B4-C2B5, U+C2B7, U+C2B9, U+C2DC-C2DD, U+C2E0,
+        U+C2E3-C2E4, U+C2EB-C2ED, U+C2EF, U+C2F1, U+C2F6, U+C2F8-C2F9, U+C2FB-C2FC, U+C300,
+        U+C308-C309, U+C30C-C30D, U+C313-C315, U+C318, U+C31C, U+C324-C325, U+C328-C329, U+C345,
+        U+C368-C369, U+C36C, U+C370, U+C372, U+C378-C379, U+C37C-C37D, U+C384, U+C388, U+C38C,
+        U+C3C0, U+C3D8-C3D9, U+C3DC, U+C3DF-C3E0, U+C3E2, U+C3E8-C3E9, U+C3ED, U+C3F4-C3F5, U+C3F8,
+        U+C408, U+C410, U+C424, U+C42C, U+C430, U+C434, U+C43C-C43D, U+C448, U+C464-C465, U+C468,
+        U+C46C, U+C474-C475, U+C479, U+C480, U+C494, U+C49C, U+C4B8, U+C4BC, U+C4E9, U+C4F0-C4F1,
+        U+C4F4, U+C4F8, U+C4FA, U+C4FF-C501, U+C50C, U+C510, U+C514, U+C51C, U+C528-C529, U+C52C,
+        U+C530, U+C538-C539, U+C53B, U+C53D, U+C544-C545, U+C548-C54A, U+C54C-C54E, U+C553-C555,
+        U+C557-C559, U+C55D-C55E, U+C560-C561, U+C564, U+C568, U+C570-C571, U+C573-C575, U+C57C-C57D,
+        U+C580, U+C584, U+C587, U+C58C-C58D, U+C58F, U+C591, U+C595, U+C597-C598, U+C59C, U+C5A0,
+        U+C5A9, U+C5B4-C5B5, U+C5B8-C5B9, U+C5BB-C5BE, U+C5C4-C5CA, U+C5CC, U+C5CE, U+C5D0-C5D1,
+        U+C5D4, U+C5D8, U+C5E0-C5E1, U+C5E3, U+C5E5, U+C5EC-C5EE, U+C5F0, U+C5F4, U+C5F6-C5F7,
+        U+C5FC-C601, U+C605-C608, U+C60C, U+C610, U+C618-C619, U+C61B-C61C, U+C624-C625, U+C628,
+        U+C62C-C62E, U+C630, U+C633-C635, U+C637, U+C639, U+C63B, U+C640-C641, U+C644, U+C648,
+        U+C650-C651, U+C653-C655, U+C65C-C65D, U+C660, U+C66C, U+C66F, U+C671, U+C678-C679, U+C67C,
+        U+C680, U+C688-C689, U+C68B, U+C68D, U+C694-C695, U+C698, U+C69C, U+C6A4-C6A5, U+C6A7,
+        U+C6A9, U+C6B0-C6B1, U+C6B4, U+C6B8-C6BA, U+C6C0-C6C1, U+C6C3, U+C6C5, U+C6CC-C6CD, U+C6D0,
+        U+C6D4, U+C6DC-C6DD, U+C6E0-C6E1, U+C6E8-C6E9, U+C6EC, U+C6F0, U+C6F8-C6F9, U+C6FD,
+        U+C704-C705, U+C708, U+C70C, U+C714-C715, U+C717, U+C719, U+C720-C721, U+C724, U+C728,
+        U+C730-C731, U+C733, U+C735, U+C737, U+C73C-C73D, U+C740, U+C744, U+C74A, U+C74C-C74D,
+        U+C74F, U+C751-C758, U+C75C, U+C760, U+C768, U+C76B, U+C774-C775, U+C778, U+C77C-C77E,
+        U+C783-C785, U+C787-C78A, U+C78E, U+C790-C791, U+C794, U+C796-C798, U+C79A, U+C7A0-C7A1,
+        U+C7A3-C7A6, U+C7AC-C7AD, U+C7B0, U+C7B4, U+C7BC-C7BD, U+C7BF-C7C1, U+C7C8-C7C9, U+C7CC,
+        U+C7CE, U+C7D0, U+C7D8, U+C7DD, U+C7E4, U+C7E8, U+C7EC, U+C800-C801, U+C804, U+C808, U+C80A,
+        U+C810-C811, U+C813, U+C815-C816, U+C81C-C81D, U+C820, U+C824, U+C82C-C82D, U+C82F, U+C831,
+        U+C838, U+C83C, U+C840, U+C848-C849, U+C84C-C84D, U+C854, U+C870-C871, U+C874, U+C878,
+        U+C87A, U+C880-C881, U+C883, U+C885-C887, U+C88B-C88D, U+C894, U+C89D, U+C89F, U+C8A1,
+        U+C8A8, U+C8BC-C8BD, U+C8C4, U+C8C8, U+C8CC, U+C8D4-C8D5, U+C8D7, U+C8D9, U+C8E0-C8E1,
+        U+C8E4, U+C8F5, U+C8FC-C8FD, U+C900, U+C904-C906, U+C90C-C90D, U+C90F, U+C911, U+C918,
+        U+C92C, U+C934, U+C950-C951, U+C954, U+C958, U+C960-C961, U+C963, U+C96C, U+C970, U+C974,
+        U+C97C, U+C988-C989, U+C98C, U+C990, U+C998-C999, U+C99B, U+C99D, U+C9C0-C9C1, U+C9C4,
+        U+C9C7-C9C8, U+C9CA, U+C9D0-C9D1, U+C9D3, U+C9D5-C9D6, U+C9D9-C9DA, U+C9DC-C9DD, U+C9E0,
+        U+C9E2, U+C9E4, U+C9E7, U+C9EC-C9ED, U+C9EF-C9F1, U+C9F8-C9F9, U+C9FC, U+CA00, U+CA08-CA09,
+        U+CA0B-CA0D, U+CA14, U+CA18, U+CA29, U+CA4C-CA4D, U+CA50, U+CA54, U+CA5C-CA5D, U+CA5F-CA61,
+        U+CA68, U+CA7D, U+CA84, U+CA98, U+CABC-CABD, U+CAC0, U+CAC4, U+CACC-CACD, U+CACF, U+CAD1,
+        U+CAD3, U+CAD8-CAD9, U+CAE0, U+CAEC, U+CAF4, U+CB08, U+CB10, U+CB14, U+CB18, U+CB20-CB21,
+        U+CB41, U+CB48-CB49, U+CB4C, U+CB50, U+CB58-CB59, U+CB5D, U+CB64, U+CB78-CB79, U+CB9C,
+        U+CBB8, U+CBD4, U+CBE4, U+CBE7, U+CBE9, U+CC0C-CC0D, U+CC10, U+CC14, U+CC1C-CC1D,
+        U+CC21-CC22, U+CC27-CC29, U+CC2C, U+CC2E, U+CC30, U+CC38-CC39, U+CC3B-CC3E, U+CC44-CC45,
+        U+CC48, U+CC4C, U+CC54-CC55, U+CC57-CC59, U+CC60, U+CC64, U+CC66, U+CC68, U+CC70, U+CC75,
+        U+CC98-CC99, U+CC9C, U+CCA0, U+CCA8-CCA9, U+CCAB-CCAD, U+CCB4-CCB5, U+CCB8, U+CCBC,
+        U+CCC4-CCC5, U+CCC7, U+CCC9, U+CCD0, U+CCD4, U+CCE4, U+CCEC, U+CCF0, U+CD01, U+CD08-CD09,
+        U+CD0C, U+CD10, U+CD18-CD19, U+CD1B, U+CD1D, U+CD24, U+CD28, U+CD2C, U+CD39, U+CD5C, U+CD60,
+        U+CD64, U+CD6C-CD6D, U+CD6F, U+CD71, U+CD78, U+CD88, U+CD94-CD95, U+CD98, U+CD9C,
+        U+CDA4-CDA5, U+CDA7, U+CDA9, U+CDB0, U+CDC4, U+CDCC, U+CDD0, U+CDE8, U+CDEC, U+CDF0,
+        U+CDF8-CDF9, U+CDFB, U+CDFD, U+CE04, U+CE08, U+CE0C, U+CE14, U+CE19, U+CE20-CE21, U+CE24,
+        U+CE28, U+CE30-CE31, U+CE33, U+CE35, U+CE58-CE59, U+CE5C, U+CE5F-CE61, U+CE68-CE69, U+CE6B,
+        U+CE6D, U+CE74-CE75, U+CE78, U+CE7C, U+CE84-CE85, U+CE87, U+CE89, U+CE90-CE91, U+CE94,
+        U+CE98, U+CEA0-CEA1, U+CEA3-CEA5, U+CEAC-CEAD, U+CEC1, U+CEE4-CEE5, U+CEE8, U+CEEB-CEEC,
+        U+CEF4-CEF5, U+CEF7-CEF9, U+CF00-CF01, U+CF04, U+CF08, U+CF10-CF11, U+CF13, U+CF15, U+CF1C,
+        U+CF20, U+CF24, U+CF2C-CF2D, U+CF2F-CF31, U+CF38, U+CF54-CF55, U+CF58, U+CF5C, U+CF64-CF65,
+        U+CF67, U+CF69, U+CF70-CF71, U+CF74, U+CF78, U+CF80, U+CF85, U+CF8C, U+CFA1, U+CFA8, U+CFB0,
+        U+CFC4, U+CFE0-CFE1, U+CFE4, U+CFE8, U+CFF0-CFF1, U+CFF3, U+CFF5, U+CFFC, U+D000, U+D004,
+        U+D011, U+D018, U+D02D, U+D034-D035, U+D038, U+D03C, U+D044-D045, U+D047, U+D049, U+D050,
+        U+D054, U+D058, U+D060, U+D06C-D06D, U+D070, U+D074, U+D07C-D07D, U+D081, U+D0A4-D0A5,
+        U+D0A8, U+D0AC, U+D0B4-D0B5, U+D0B7, U+D0B9, U+D0C0-D0C1, U+D0C4, U+D0C8-D0C9, U+D0D0-D0D1,
+        U+D0D3-D0D5, U+D0DC-D0DD, U+D0E0, U+D0E4, U+D0EC-D0ED, U+D0EF-D0F1, U+D0F8, U+D10D,
+        U+D130-D131, U+D134, U+D138, U+D13A, U+D140-D141, U+D143-D145, U+D14C-D14D, U+D150, U+D154,
+        U+D15C-D15D, U+D15F, U+D161, U+D168, U+D16C, U+D17C, U+D184, U+D188, U+D1A0-D1A1, U+D1A4,
+        U+D1A8, U+D1B0-D1B1, U+D1B3, U+D1B5, U+D1BA, U+D1BC, U+D1C0, U+D1D8, U+D1F4, U+D1F8, U+D207,
+        U+D209, U+D210, U+D22C-D22D, U+D230, U+D234, U+D23C-D23D, U+D23F, U+D241, U+D248, U+D25C,
+        U+D264, U+D280-D281, U+D284, U+D288, U+D290-D291, U+D295, U+D29C, U+D2A0, U+D2A4, U+D2AC,
+        U+D2B1, U+D2B8-D2B9, U+D2BC, U+D2BF-D2C0, U+D2C2, U+D2C8-D2C9, U+D2CB, U+D2D4, U+D2D8,
+        U+D2DC, U+D2E4-D2E5, U+D2F0-D2F1, U+D2F4, U+D2F8, U+D300-D301, U+D303, U+D305, U+D30C-D30E,
+        U+D310, U+D314, U+D316, U+D31C-D31D, U+D31F-D321, U+D325, U+D328-D329, U+D32C, U+D330,
+        U+D338-D339, U+D33B-D33D, U+D344-D345, U+D37C-D37D, U+D380, U+D384, U+D38C-D38D, U+D38F-D391,
+        U+D398-D399, U+D39C, U+D3A0, U+D3A8-D3A9, U+D3AB, U+D3AD, U+D3B4, U+D3B8, U+D3BC,
+        U+D3C4-D3C5, U+D3C8-D3C9, U+D3D0, U+D3D8, U+D3E1, U+D3E3, U+D3EC-D3ED, U+D3F0, U+D3F4,
+        U+D3FC-D3FD, U+D3FF, U+D401, U+D408, U+D41D, U+D440, U+D444, U+D45C, U+D460, U+D464, U+D46D,
+        U+D46F, U+D478-D479, U+D47C, U+D47F-D480, U+D482, U+D488-D489, U+D48B, U+D48D, U+D494,
+        U+D4A9, U+D4CC, U+D4D0, U+D4D4, U+D4DC, U+D4DF, U+D4E8, U+D4EC, U+D4F0, U+D4F8, U+D4FB,
+        U+D4FD, U+D504, U+D508, U+D50C, U+D514-D515, U+D517, U+D53C-D53D, U+D540, U+D544,
+        U+D54C-D54D, U+D54F, U+D551, U+D558-D559, U+D55C, U+D560, U+D565, U+D568-D569, U+D56B,
+        U+D56D, U+D574-D575, U+D578, U+D57C, U+D584-D585, U+D587-D589, U+D590, U+D5A5, U+D5C8-D5C9,
+        U+D5CC, U+D5D0, U+D5D2, U+D5D8-D5D9, U+D5DB, U+D5DD, U+D5E4-D5E5, U+D5E8, U+D5EC,
+        U+D5F4-D5F5, U+D5F7, U+D5F9, U+D600-D601, U+D604, U+D608, U+D610-D611, U+D613-D615, U+D61C,
+        U+D620, U+D624, U+D62D, U+D638-D639, U+D63C, U+D640, U+D645, U+D648-D649, U+D64B, U+D64D,
+        U+D651, U+D654-D655, U+D658, U+D65C, U+D667, U+D669, U+D670-D671, U+D674, U+D683, U+D685,
+        U+D68C-D68D, U+D690, U+D694, U+D69D, U+D69F, U+D6A1, U+D6A8, U+D6AC, U+D6B0, U+D6B9, U+D6BB,
+        U+D6C4-D6C5, U+D6C8, U+D6CC, U+D6D1, U+D6D4, U+D6D7, U+D6D9, U+D6E0, U+D6E4, U+D6E8, U+D6F0,
+        U+D6F5, U+D6FC-D6FD, U+D700, U+D704, U+D711, U+D718-D719, U+D71C, U+D720, U+D728-D729,
+        U+D72B, U+D72D, U+D734-D735, U+D738, U+D73C, U+D744, U+D747, U+D749, U+D750-D751, U+D754,
+        U+D756-D759, U+D760-D761, U+D763, U+D765, U+D769, U+D76C, U+D770, U+D774, U+D77C-D77D,
+        U+D781, U+D788-D789, U+D78C, U+D790, U+D798-D799, U+D79B, U+D79D, U+D7B0-10FFFF;
+}
+
+/* 대체 글꼴: 위 글꼴을 못 불러왔거나 없는 글자가 있을 때만 쓰인다.
+   고운바탕(Gowun Batang): SIL OFL 1.1 (/fonts/GowunBatang-OFL.txt)
+   없는 일부 기호(✓ ✕ 등)는 --serif의 다음 글꼴로 보인다. */
+@font-face {
+  font-family: "Gowun Batang";
+  src: url("/fonts/GowunBatang-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gowun Batang";
+  src: url("/fonts/GowunBatang-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #e9dbb8;
+  --paper-light: #f2e8cd;
+  --ink: #2e1f11;
+  --ink-soft: #4a3521;
+  --ink-blue: #2f3f5c;
+  --ink-red: #8c2f1f;
+  --rule: rgba(92, 64, 34, 0.28);
+  --edge: rgba(110, 70, 25, 0.45);
+  --serif: "DaeguJungGuEupseong", "Gowun Batang", "Nanum Myeongjo", "Noto Serif KR", "Batang", "바탕", "AppleMyungjo",
+    Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* 어두운 나무 책상 */
+html {
+  background: #22170f;
+  background-image:
+    radial-gradient(ellipse at 50% 20%, rgba(135, 95, 58, 0.45), transparent 70%),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 9px);
+  background-attachment: fixed;
+}
+
+/* 수첩의 모든 rem 크기는 이 값을 기준으로 함께 줄거나 늘어난다. */
+/* 기울임꼴이 없는 글꼴이라, 억지로 기울인 한글은 읽기 어려워 합성을 끈다. (굵기만 합성) */
+html { font-size: 14px; font-synthesis: weight; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-family: var(--serif);
+  line-height: 1.6;
+}
+
+/* ---------- 가죽 수첩 ---------- */
+.journal {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* 왼쪽 면 | 오른쪽 면, 사이에 틈이 없어야 한다 */
+  width: min(1000px, 100% - 32px);
+  margin: 20px auto;
+  padding: 20px 40px 34px; /* 좌우·아래는 종이 더미가 보이는 자리 */
+  --step: 1.8px; /* 낱장 하나가 어긋나는 간격 = 보이는 종이 두께 */
+  border-radius: 16px;
+  background-color: #5a331e;
+  background-image:
+    /* 가운데 책등의 접힌 골 */
+    linear-gradient(90deg, transparent calc(50% - 22px), rgba(0, 0, 0, 0.45) calc(50% - 8px),
+      rgba(255, 210, 160, 0.14) 50%, rgba(0, 0, 0, 0.45) calc(50% + 8px), transparent calc(50% + 22px)),
+    radial-gradient(ellipse at 30% 8%, rgba(255, 205, 150, 0.2), transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(0, 0, 0, 0.35), transparent 60%),
+    url("/leather.svg");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 360px 360px;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 215, 170, 0.35),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.55),
+    inset 0 0 24px rgba(0, 0, 0, 0.45),
+    0 4px 0 #2c180d,
+    0 24px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* 가죽 둘레의 바느질 */
+.journal::before {
+  content: "";
+  position: absolute;
+  inset: 6px 7px 7px;
+  border: 1.5px dashed rgba(226, 190, 135, 0.65);
+  border-radius: 11px;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+/* 오른쪽 모서리의 황동 장식 */
+.journal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(225deg, #e3c47e 0 12px, #a57d37 12px 22px, #6e5022 22px 24px, transparent 24px)
+      top right / 30px 30px no-repeat,
+    linear-gradient(315deg, #c9a45c 0 12px, #8f6a2c 12px 22px, #5d431c 22px 24px, transparent 24px)
+      bottom right / 30px 30px no-repeat;
+  pointer-events: none;
+}
+
+/* ---------- 왼쪽 면: 넘긴 장이 쌓이는 곳 ---------- */
+.turned, .remaining, .page { grid-row: 1; }
+.turned { grid-column: 1; position: relative; min-width: 0; border-radius: 6px 0 0 4px; }
+.page { grid-column: 2; }
+/* 아직 넘기지 않은 장들: 오른쪽 속지 바로 아래에 깔린다. */
+.remaining { grid-column: 2; position: relative; min-width: 0; pointer-events: none; }
+
+/* 낱장 하나. --depth가 클수록 아래에 있어 바깥·아래로 더 많이 나온다. */
+.stack-sheet {
+  --side: -1; /* 왼쪽 더미는 왼쪽으로 */
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: #e6d6ad;
+  box-shadow: 0 0 0 0.6px rgba(92, 64, 30, 0.85), 0 1.5px 2.5px rgba(30, 16, 4, 0.4);
+  transform: translate(
+    calc(var(--depth) * var(--step) * var(--side)),
+    calc(var(--depth) * var(--step) * 0.75));
+}
+.stack-sheet:nth-child(even) { background: #cdb986; }
+.remaining .stack-sheet { --side: 1; /* 오른쪽 더미는 오른쪽으로 */ }
+.turned-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+/* 한 면의 모습. 넘어가는 종이의 뒷면도 같은 모습을 써서, 내려앉을 때 이음새 없이 이어진다. */
+.turned-sheet {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  border-radius: 6px 0 0 4px;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 55% 40%, rgba(255, 249, 226, 0.55), transparent 62%),
+    url("/paper.svg");
+  box-shadow:
+    inset -24px 0 26px -14px rgba(70, 40, 10, 0.65),
+    inset 0 0 28px var(--edge),
+    inset 0 0 110px rgba(130, 88, 35, 0.24);
+}
+/* 한 장이라도 넘기면 종이 뒷면의 줄이 보인다. */
+.turned-sheet.has-leaf::before {
+  content: "";
+  position: absolute;
+  inset: 28px 28px 28px 30px;
+  background: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px);
+}
+.turned-note {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  padding: 18px 8px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.has-leaf .turned-note { background: var(--paper-light); border: 1px solid var(--rule); transform: rotate(-1.2deg); }
+.turned-note strong { display: block; font-size: 1.25rem; }
+.turned-note span { display: block; font-size: 0.85rem; font-style: italic; white-space: pre-line; }
+
+/* ---------- 책 가장자리: 누르거나 끌어서 넘기는 곳 ---------- */
+.journal > .edge {
+  position: relative;
+  grid-row: 1;
+  z-index: 25;
+  width: 44px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  cursor: grab;
+  touch-action: none; /* 터치로 끌 때 화면이 대신 스크롤되지 않게 */
+}
+.journal > .edge:active { transform: none; cursor: grabbing; }
+.journal > .edge-prev { grid-column: 1; justify-self: start; left: -28px; }
+.journal > .edge-next { grid-column: 2; justify-self: end; right: -28px; }
+.journal > .edge-prev:hover { background: linear-gradient(90deg, rgba(255, 244, 210, 0.5), transparent); }
+.journal > .edge-next:hover { background: linear-gradient(270deg, rgba(255, 244, 210, 0.5), transparent); }
+/* 아래 모서리는 살짝 접혀 있고, 마우스를 올리면 더 접혀 올라온다. */
+.edge::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  transition: width 200ms ease-out, height 200ms ease-out;
+}
+.edge-prev::after {
+  left: 28px;
+  background: linear-gradient(45deg, #6b4228 0 50%, #f4e8c8 50%, #c9b286 100%);
+  box-shadow: 2px -2px 6px rgba(50, 28, 6, 0.35);
+}
+.edge-next::after {
+  right: 28px;
+  background: linear-gradient(315deg, #6b4228 0 50%, #f4e8c8 50%, #c9b286 100%);
+  box-shadow: -2px -2px 6px rgba(50, 28, 6, 0.35);
+}
+.edge:hover::after { width: 36px; height: 36px; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; }
+
+/* ---------- 오른쪽 면: 낡은 종이 속지 ---------- */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 91% 7%, transparent 0 34px, rgba(126, 82, 28, 0.17) 37px 40px, transparent 44px),
+    radial-gradient(ellipse 190px 130px at 8% 96%, rgba(130, 84, 30, 0.22), transparent 72%),
+    radial-gradient(ellipse 150px 220px at 100% 55%, rgba(140, 95, 40, 0.16), transparent 70%),
+    radial-gradient(ellipse at 45% 35%, rgba(255, 249, 226, 0.65), transparent 62%),
+    url("/paper.svg");
+  border-radius: 0 9px 6px 0;
+  box-shadow:
+    inset 24px 0 26px -14px rgba(70, 40, 10, 0.65),
+    inset 0 0 28px var(--edge),
+    inset 0 0 110px rgba(130, 88, 35, 0.28),
+    1px 2px 4px rgba(30, 16, 4, 0.45);
+}
+
+/* 속지의 내용 영역. 사본(넘어가는 종이)도 같은 너비가 되도록 스크롤바 자리를 항상 비워 둔다. */
+.page-scroll {
+  flex: 1;
+  min-height: 0;
+  margin: 8px 18px 0 0; /* 오른쪽 가장자리(.edge-next) 자리 */
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #9d885f transparent;
+}
+.page-body { padding: 14px 6px 20px 42px; }
+
+/* 책갈피 끈 */
+.ribbon {
+  position: absolute;
+  top: -20px;
+  right: 24px;
+  width: 16px;
+  height: 78px;
+  background: linear-gradient(90deg, #641a12, #a33a2a 45%, #641a12);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+  z-index: 30; /* 장이 넘어가도 책갈피 끈은 그 위에 남는다 */
+  pointer-events: none;
+}
+
+/* 왼쪽의 빨간 여백선 */
+.page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 28px;
+  width: 4px;
+  border-left: 1px solid rgba(150, 50, 35, 0.45);
+  border-right: 1px solid rgba(150, 50, 35, 0.45);
+  pointer-events: none;
+}
+
+/* ---------- 책 펼침 장면 ----------
+   CSS만으로 끝까지 진행되고 마지막에 스스로 사라지므로, 스크립트가 실패해도 화면을 가리지 않는다.
+   0~0.6초 표지 등장 → 0.7~2.1초 표지 열림 → 1.4~2.5초 속지 넘김 → 2.7~3.3초 본문으로 전환 */
+#book-intro {
+  --book-w: min(250px, 42vw, 46vh);
+  --book-h: calc(var(--book-w) * 1.42);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(ellipse at 50% 35%, #4a3322, #140d08 75%);
+  animation: intro-leave 0.6s ease-in 2.7s forwards;
+}
+
+/* 펼친 두 쪽 너비. 닫혀 있을 때는 표지(오른쪽 절반)가 가운데 오도록 왼쪽으로 옮겨 둔다. */
+.book {
+  position: relative;
+  width: calc(var(--book-w) * 2);
+  height: var(--book-h);
+  /* 원근을 약하게 둬서 넘어가는 속지(표지 높이의 95%)가 표지 둘레 밖으로 커 보이지 않게 한다. */
+  perspective: 6500px;
+  transform: translateX(calc(var(--book-w) / -2));
+  animation:
+    book-appear 0.6s ease-out backwards,
+    book-center 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.7s forwards;
+}
+
+.book-back, .book-page, .leaf, .cover {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+}
+
+.book-back, .cover-front, .cover-inside {
+  background: #5a331e url("/leather.svg");
+  background-size: 360px 360px;
+}
+.book-back { border-radius: 4px 14px 14px 4px; box-shadow: 0 26px 40px rgba(0, 0, 0, 0.65); }
+
+.book-page, .leaf, .endpaper {
+  background-color: var(--paper);
+  background-image: url("/paper.svg");
+  box-shadow: inset 0 0 30px var(--edge);
+}
+.book-page, .leaf { top: 2.5%; width: 47%; height: 95%; border-radius: 2px 6px 6px 2px; }
+.book-page {
+  display: grid;
+  place-items: center;
+  padding: 8%;
+  box-shadow: inset 18px 0 20px -10px rgba(70, 40, 10, 0.55), inset 0 0 30px var(--edge),
+    3px 2px 0 #b9a47a, 5px 3px 0 #d8c698;
+  color: var(--ink-soft);
+  font-size: calc(var(--book-w) * 0.065);
+  font-style: italic;
+  line-height: 2;
+  text-align: center;
+}
+
+.cover, .leaf { transform-origin: left center; transform-style: preserve-3d; }
+.leaf { transform: translateZ(1px); }
+.leaf-1 { animation: leaf-1 1s cubic-bezier(0.5, 0, 0.3, 1) 1.35s forwards; }
+.leaf-2 { animation: leaf-2 1s cubic-bezier(0.5, 0, 0.3, 1) 1.48s forwards; }
+.leaf-3 { animation: leaf-3 1s cubic-bezier(0.5, 0, 0.3, 1) 1.61s forwards; }
+
+.cover {
+  transform: translateZ(3px);
+  animation: cover-open 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.7s forwards;
+}
+.cover-front, .cover-inside {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.cover-front {
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: inset 16px 0 14px -6px rgba(0, 0, 0, 0.55), inset 0 2px 2px rgba(255, 215, 170, 0.35),
+    inset 0 0 40px rgba(0, 0, 0, 0.5);
+}
+.cover-front::before {
+  content: "";
+  position: absolute;
+  inset: 3.5% 5% 3.5% 9%;
+  border: 2px dashed rgba(226, 190, 135, 0.7);
+  border-radius: 3px 8px 8px 3px;
+}
+.cover-inside { padding: 4%; border-radius: 14px 4px 4px 14px; transform: rotateY(180deg); }
+.endpaper { width: 100%; height: 100%; border-radius: 6px 2px 2px 6px; }
+
+/* 금박으로 눌러 찍은 제목 */
+.emblem {
+  position: absolute;
+  top: 27%;
+  left: 15%;
+  right: 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 4px;
+  border-top: 3px double #c9a45c;
+  border-bottom: 3px double #c9a45c;
+  color: #e0bd74;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 225, 180, 0.25);
+  text-align: center;
+}
+.emblem-title { font-size: calc(var(--book-w) * 0.072); font-weight: 700; }
+.emblem-sub { font-size: calc(var(--book-w) * 0.05); letter-spacing: 0.5em; text-indent: 0.5em; }
+
+/* 수첩을 묶는 고무 밴드 */
+.cover-front .strap {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  right: 13%;
+  width: 6%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1c100a, #4a2d1c 45%, #170c07);
+  box-shadow: 3px 0 7px rgba(0, 0, 0, 0.55);
+}
+
+.intro-hint { margin: 0; color: rgba(236, 214, 170, 0.7); font-size: 0.85rem; }
+
+@keyframes book-appear {
+  from { opacity: 0; transform: translate(calc(var(--book-w) / -2), 26px) scale(0.94); }
+}
+@keyframes book-center {
+  from { transform: translateX(calc(var(--book-w) / -2)); }
+  to { transform: translateX(0); }
+}
+@keyframes cover-open { to { transform: translateZ(3px) rotateY(-180deg); } }
+@keyframes leaf-1 { to { transform: translateZ(4px) rotateY(-178deg); } }
+@keyframes leaf-2 { to { transform: translateZ(5px) rotateY(-175deg); } }
+@keyframes leaf-3 { to { transform: translateZ(6px) rotateY(-171deg); } }
+@keyframes intro-leave {
+  to { opacity: 0; transform: scale(1.12); visibility: hidden; pointer-events: none; }
+}
+
+/* 동작 줄이기를 설정한 사용자에게는 장면을 생략한다. */
+@media (prefers-reduced-motion: reduce) {
+  #book-intro { display: none; }
+}
+
+/* ---------- 머리말 ---------- */
+header { position: relative; padding: 0 46px; text-align: center; }
+
+/* 우측 상단의 관리 창 아이콘. 책갈피 끈의 왼쪽에 놓는다. */
+#manage-open {
+  position: absolute;
+  top: 0;
+  right: 28px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+}
+#manage-open svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* ---------- 관리 창 ---------- */
+#manage-dialog {
+  width: min(660px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ink-soft);
+  border-radius: 8px;
+  background: var(--paper) url("/paper.svg");
+  box-shadow: inset 0 0 40px var(--edge), 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+  font-family: var(--serif);
+}
+#manage-dialog[open] { display: flex; flex-direction: column; height: min(720px, calc(100vh - 24px)); }
+#manage-dialog::backdrop { background: rgba(20, 10, 4, 0.55); }
+.manage-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 12px 20px 0;
+}
+.manage-head h2 { margin: 0; padding: 0; border: 0; }
+.manage-head button { margin: 0; }
+.manage-tabs {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  border-bottom: 2px solid var(--ink-soft);
+}
+.manage-tabs button {
+  flex: 1;
+  margin-bottom: -2px;
+  border-bottom-width: 2px;
+  border-radius: 9px 9px 0 0;
+  background: #cfba8c;
+  box-shadow: none;
+}
+.manage-tabs button:active { transform: none; }
+.manage-tabs button[aria-pressed="true"] {
+  background: var(--paper-light);
+  border-bottom-color: var(--paper-light);
+  font-weight: 700;
+}
+#manage-message { grid-column: 1 / -1; margin: 6px 0 0; color: var(--ink-blue); font-size: 0.95rem; }
+#manage-message:empty { display: none; }
+#manage-message.error { color: var(--ink-red); font-weight: 700; }
+/* 내용이 길면 창 안에서만 스크롤한다. */
+.manage-body { flex: 1; min-height: 0; padding: 10px 20px 20px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #9d885f transparent; }
+h1 { margin: 0; word-break: keep-all; font-size: 1.55rem; letter-spacing: 0.04em; text-shadow: 0 1px 0 rgba(255, 250, 230, 0.7); }
+h1::after {
+  content: "";
+  display: block;
+  width: 240px;
+  max-width: 70%;
+  margin: 6px auto 0;
+  border-top: 3px double var(--ink-soft);
+}
+#today-line { margin: 4px 0 8px; color: var(--ink-soft); font-style: italic; }
+#message { margin: 4px 0 0; color: var(--ink-blue); font-size: 0.95rem; }
+#message.error { color: var(--ink-red); font-weight: 700; }
+
+/* ---------- 달력 ---------- */
+#calendar { margin: 2px 0 16px; }
+#calendar summary { cursor: pointer; color: var(--ink-soft); font-weight: 700; }
+.cal-head { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 6px; }
+.cal-head h2 { margin: 0; padding: 0; border: 0; min-width: 8.5em; text-align: center; }
+.cal-head button { margin: 0; white-space: nowrap; }
+.cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-weekdays { border-bottom: 3px double var(--ink-soft); text-align: center; font-size: 0.85rem; }
+.cal-weekdays span:first-child { color: var(--ink-red); }
+.cal-weekdays span:last-child { color: var(--ink-blue); }
+.cal-grid { border-left: 1px solid var(--rule); }
+
+.cal-grid button.cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 2px;
+  overflow: visible; /* 여러 날 계획의 선이 칸 경계를 넘어 옆 칸과 이어진다. */
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: rgba(255, 248, 224, 0.28);
+  box-shadow: none;
+  text-align: left;
+}
+.cal-grid button.cal-cell:hover { background: rgba(255, 250, 232, 0.75); }
+.cal-grid button.cal-cell:active { transform: none; }
+.cal-grid button.cal-cell:focus-visible { outline-offset: -4px; }
+.cal-grid button.cal-cell[aria-pressed="true"] {
+  background: rgba(255, 250, 232, 0.9);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+/* 날짜의 높이가 칸마다 같아야(오늘의 동그라미 포함) 선의 높이가 어긋나지 않는다. */
+.cal-number { flex: none; height: 1.7em; align-self: flex-start; min-width: 1.6em; line-height: 1.45em; text-align: center; font-size: 0.86rem; }
+.sunday .cal-number { color: var(--ink-red); }
+.saturday .cal-number { color: var(--ink-blue); }
+.today .cal-number {
+  border: 2px solid var(--ink-red);
+  border-radius: 50%;
+  font-weight: 700;
+  transform: rotate(-7deg);
+}
+.cal-grid .outside > * { opacity: 0.42; }
+.cal-grid button.outside { background: transparent; }
+
+/* 여러 날 계획의 선: 좌우로 칸의 여백과 경계선만큼 넓혀 옆 칸의 선과 맞닿게 한다. */
+.span-lane { flex: none; height: 5px; margin: 0 -3px 1px -2px; }
+.span-lane.filled { background: var(--span-color); }
+.span-lane.span-start { margin-left: 2px; border-radius: 3px 0 0 3px; }
+.span-lane.span-end { margin-right: 2px; border-radius: 0 3px 3px 0; }
+.span-lane.span-start.span-end { border-radius: 3px; }
+.span-lane.span-done { opacity: 0.45; } /* 완료한 계획은 흐리게 */
+/* 칸의 높이를 늘리지 않도록 날짜 오른쪽에 겹쳐 놓는다. */
+.cal-grid button.cal-cell { position: relative; }
+.span-more { position: absolute; top: 3px; right: 3px; font-size: 10px; line-height: 1; }
+.span-sample {
+  display: inline-block;
+  width: 22px;
+  height: 5px;
+  margin: 0 2px 0 8px;
+  border-radius: 3px;
+  background: #8c3b24;
+  vertical-align: middle;
+}
+
+.mark {
+  display: block;
+  overflow: hidden;
+  padding: 0 3px;
+  border-left: 3px solid currentColor;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.mark.plan { color: var(--ink-blue); background: rgba(47, 63, 92, 0.12); }
+.mark.do { color: #6e4309; background: rgba(150, 98, 20, 0.17); }
+.mark.see { color: var(--ink-red); background: rgba(140, 47, 31, 0.11); }
+.cal-legend { margin: 5px 0 0; color: var(--ink-soft); font-size: 0.78rem; }
+.cal-legend .mark { display: inline-block; margin-left: 8px; }
+
+/* 창 안에서 고르는 일정 */
+button.cal-entry {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+button.cal-entry:hover { background: rgba(255, 250, 232, 0.8); text-decoration: underline; }
+button.cal-entry::after { content: "  ✎"; color: var(--ink-red); }
+button.cal-entry.remove::after { content: "  ✕"; }
+button.cal-entry:active { transform: none; }
+
+/* ---------- 일정 수정·삭제 창 ---------- */
+#entry-dialog {
+  width: min(430px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 14px 20px 18px;
+  overflow: auto;
+  border: 1px solid var(--ink-soft);
+  border-radius: 8px;
+  background: var(--paper) url("/paper.svg");
+  box-shadow: inset 0 0 40px var(--edge), 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+  font-family: var(--serif);
+}
+#entry-dialog::backdrop { background: rgba(20, 10, 4, 0.55); }
+#entry-title { margin-top: 0; }
+/* 날짜를 누른 뒤 고르는 작업: 작성(C)·수정(U)·삭제(D) */
+#entry-actions { display: grid; gap: 8px; }
+#entry-actions button { display: block; margin: 0; padding: 9px 14px; text-align: left; }
+#entry-actions strong { display: block; font-size: 1.05rem; }
+#entry-actions span { display: block; font-size: 0.82rem; opacity: 0.85; }
+#entry-actions button:disabled { cursor: not-allowed; opacity: 0.45; }
+.entry-footer { display: flex; gap: 6px; margin-top: 12px; }
+.entry-footer button { margin: 0; }
+.entry-footer .entry-close { margin-left: auto; }
+.entry-footer:not(:has(button:not([hidden]))) { display: none; }
+#entry-list { max-height: 26vh; margin-bottom: 10px; overflow-y: auto; }
+#entry-list li { padding-top: 4px; padding-bottom: 4px; font-size: 0.92rem; }
+#entry-list li::before { top: 4px; }
+/* 새로 쓸 종류를 고르는 색인 탭 */
+#entry-kinds { display: flex; gap: 4px; margin-bottom: 4px; border-bottom: 2px solid var(--ink-soft); }
+#entry-kinds button {
+  flex: 1;
+  margin: 0 0 -2px;
+  border-bottom-width: 2px;
+  border-radius: 9px 9px 0 0;
+  background: #cfba8c;
+  box-shadow: none;
+}
+#entry-kinds button:active { transform: none; }
+#entry-kinds button[aria-pressed="true"] {
+  background: var(--paper-light);
+  border-bottom-color: var(--paper-light);
+  font-weight: 700;
+}
+#entry-note { margin: 6px 0 0; color: var(--ink-blue); font-size: 0.85rem; font-style: italic; }
+#entry-note:empty { display: none; }
+#entry-error { margin: 8px 0 0; color: #8c2f1f; font-weight: 700; }
+#entry-error:empty { display: none; }
+.entry-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.entry-buttons button { margin: 0; }
+.entry-buttons .entry-close { margin-left: auto; }
+
+/* ---------- 인덱스 스티커 ---------- */
+/* 오른쪽 속지의 끝에 조금 걸쳐 붙이고, 책 두께 바깥쪽으로 튀어나오게 한다.
+   넘어가는 장(.turn)과 가장자리(.edge)보다 위에 있어 언제든 누를 수 있다. */
+.index-tabs {
+  position: relative;
+  z-index: 26;
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+  align-self: start;
+  right: -36px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 42px;
+  margin-top: 88px; /* 책갈피 끈 아래부터 */
+}
+.index-tabs button {
+  --label: #d9a08c;
+  position: relative;
+  width: 100%;
+  height: 104px;
+  margin: 0;
+  padding: 6px 0 6px 10px; /* 왼쪽 10px는 종이에 붙는 반투명한 접착 부분 */
+  border: 0;
+  border-radius: 2px 9px 9px 2px;
+  background: linear-gradient(90deg,
+    rgba(255, 250, 232, 0.55) 0 10px, rgba(90, 55, 20, 0.22) 10px 11px, var(--label) 11px);
+  box-shadow: 2px 2px 4px rgba(30, 14, 2, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: var(--ink);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transition: transform 160ms ease-out, filter 160ms ease-out;
+}
+.index-tabs button:nth-child(2) { --label: #dcc27a; }
+.index-tabs button:nth-child(3) { --label: #aebd94; }
+/* 손으로 붙인 것처럼 조금씩 비뚤게 */
+.index-tabs button:nth-child(1) { rotate: -1.2deg; }
+.index-tabs button:nth-child(2) { rotate: 0.9deg; }
+.index-tabs button:nth-child(3) { rotate: -0.6deg; }
+.index-tabs button:hover { background-color: transparent; filter: brightness(1.08); transform: translateX(3px); }
+.index-tabs button:active { transform: translateX(1px); box-shadow: 1px 1px 2px rgba(30, 14, 2, 0.5); }
+/* 지금 펼친 장의 스티커는 조금 더 나와 있고 진하다. */
+.index-tabs button[aria-current="page"] { font-weight: 700; transform: translateX(4px); }
+.index-tabs button:not([aria-current="page"]) { filter: saturate(0.7) brightness(0.9); }
+.index-tabs button:not([aria-current="page"]):hover { filter: saturate(1) brightness(1.02); }
+
+/* ---------- 책장 넘김 (pageturn.js) ---------- */
+/* .turn은 펼친 두 면을 덮는다. 종이는 이 테두리 밖으로 나가지 않도록 여기서 잘라 낸다. */
+.turn {
+  position: absolute;
+  z-index: 20;
+  overflow: hidden;
+  border-radius: 4px 9px 6px 4px;
+  pointer-events: none;
+}
+
+/* 넘어가는 장. 접는 선에 따른 자르기·눌림·그늘은 pageturn.js가 매 장면 정한다.
+   .curl의 왼쪽 끝이 책등이며, 위치와 너비도 pageturn.js가 정한다. */
+.curl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+/* 왼쪽 장은 오른쪽 장의 모양을 책등을 기준으로 뒤집어 쓴다. */
+.curl.backward { transform: scaleX(-1); transform-origin: left center; }
+.curl-piece, .curl-shade, .curl-cast, .curl-drop, .curl-drop-shape {
+  position: absolute;
+  inset: 0;
+}
+.curl-piece { overflow: hidden; transform-origin: 0 0; will-change: transform; }
+.curl-face { position: absolute; inset: 0; }
+/* 뒤집혀 보일 면은 내용을 미리 뒤집어, 화면에서는 글자가 바르게 읽히게 한다. */
+.curl-face.mirrored { transform: scaleX(-1); }
+.curl-shade { z-index: 1; }
+.curl-drop { filter: blur(11px); }
+.curl-drop-shape { background: rgba(45, 24, 4, 0.34); }
+
+.turn-face {
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image: url("/paper.svg");
+}
+.turn-under { position: absolute; top: 0; bottom: 0; }
+/* 속지의 사본: 크기와 위치는 pageturn.js가 정한다. 바깥 그림자(속지 단면)는 빼고 안쪽 그늘만 남긴다. */
+.page.turn-content {
+  position: absolute;
+  margin: 0;
+  box-shadow:
+    inset 24px 0 26px -14px rgba(70, 40, 10, 0.65),
+    inset 0 0 28px var(--edge),
+    inset 0 0 110px rgba(130, 88, 35, 0.28);
+}
+/* 쪽 번호는 스크롤과 상관없이 속지 아래에 고정된다. */
+.pager {
+  margin: 0 18px 0 42px;
+  padding: 5px 0 8px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-style: italic;
+  text-align: center;
+}
+
+/* 짧은 장에서도 탭 아래 높이를 확보해, 넘긴 직후 화면이 튀지 않게 한다. */
+
+/* ---------- 입력 양식 ---------- */
+fieldset {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 4px 12px 12px;
+  border: 1px solid var(--rule);
+  outline: 1px solid var(--rule);
+  outline-offset: 3px;
+  background: rgba(255, 248, 224, 0.32);
+}
+legend { padding: 0 8px; font-weight: 700; font-size: 1.02rem; }
+legend::before { content: "❧ "; color: var(--ink-red); }
+label { display: block; margin: 6px 0 0; color: var(--ink-soft); font-size: 0.9rem; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); column-gap: 12px; }
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 3px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--ink-soft);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1rem;
+}
+select { cursor: pointer; }
+select option { background: var(--paper-light); color: var(--ink); }
+input:not([type="search"]), select { min-height: 0; }
+input[type="date"], input[type="number"], select { height: 30px; }
+input::placeholder { color: rgba(90, 68, 45, 0.7); }
+
+/* 여러 줄 입력칸은 줄 노트처럼 */
+textarea {
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  line-height: 24px;
+  resize: vertical;
+  background-color: rgba(255, 249, 229, 0.45);
+  background-image: repeating-linear-gradient(transparent 0 23px, var(--rule) 23px 24px);
+  background-attachment: local;
+}
+
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline: 2px solid var(--ink-blue);
+  outline-offset: 2px;
+}
+
+/* ---------- 버튼 ---------- */
+button {
+  margin: 8px 4px 0 0;
+  padding: 3px 10px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 3px;
+  background: rgba(255, 246, 216, 0.55);
+  box-shadow: 1px 2px 0 rgba(80, 52, 22, 0.35);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+button:hover { background: #f7edd2; }
+button:active { transform: translate(1px, 2px); box-shadow: none; }
+button:disabled { opacity: 0.55; cursor: wait; }
+button[type="submit"] { background: var(--ink); border-color: var(--ink); color: var(--paper-light); }
+button[type="submit"]:hover { background: var(--ink-blue); }
+button.danger { border-color: var(--ink-red); color: var(--ink-red); }
+
+/* ---------- 기록 목록 (줄 친 노트) ---------- */
+h2 { margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 3px double var(--ink-soft); font-size: 1.25rem; }
+h3 { margin: 12px 0 4px; font-size: 1.05rem; }
+ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+li {
+  position: relative;
+  padding: 7px 4px 9px 24px;
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+li::before { content: "✒"; position: absolute; top: 7px; left: 3px; color: var(--ink-soft); }
+li strong { font-size: 1.08rem; }
+.meta { color: var(--ink-soft); font-size: 0.85rem; }
+.pre { white-space: pre-wrap; }
+.actions button { margin-top: 5px; padding: 1px 8px; font-size: 0.82rem; }
+#task-summary, #day-totals {
+  margin: 0 0 10px;
+  color: var(--ink-blue);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+/* 할 일: 체크 칸과 우선순위 */
+#task-list li::before, #day-planned li::before { content: "☐"; font-size: 1.15rem; line-height: 1.5; }
+#task-list li.done::before, #day-planned li.done::before { content: "☑"; color: var(--ink-red); }
+#task-list li[data-priority="high"] .title::after {
+  content: "중요";
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1.5px solid var(--ink-red);
+  border-radius: 50%;
+  color: var(--ink-red);
+  font-size: 0.7rem;
+  text-decoration: none;
+  transform: rotate(-6deg);
+}
+
+/* 완료: 잉크로 긋고 도장 찍기 */
+#task-list li.done .title { color: var(--ink-soft); text-decoration: line-through 2px var(--ink-red); }
+#task-list li.done::after {
+  content: "완 료";
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  padding: 1px 8px;
+  border: 3px double var(--ink-red);
+  border-radius: 6px;
+  color: var(--ink-red);
+  font-weight: 700;
+  opacity: 0.72;
+  transform: rotate(-11deg);
+  pointer-events: none;
+}
+#task-list li.done { padding-right: 68px; }
+
+.see-date { max-width: 220px; margin-top: 0; }
+#review-form { margin-top: 18px; }
+
+/* ---------- 한 화면에 들어오는 수첩 ---------- */
+/* 수첩 높이를 정하고, 긴 내용은 속지 안에서 스크롤한다. */
+@media (min-width: 641px) and (min-height: 520px) {
+  .journal {
+    --journal-h: min(680px, 100vh - 40px);
+    height: var(--journal-h);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .page { min-height: 0; }
+  .page-scroll { overflow: hidden auto; }
+  .turn-content .page-scroll { overflow: hidden; }
+}
+
+/* 두 면이 좁을 때는 달력 칸의 '계획·실행' 글자를 생략한다. */
+@media (min-width: 900px) and (max-width: 999px) {
+  .cal-grid .mark-label { display: none; }
+}
+
+/* ---------- 두 면을 펼칠 수 없는 화면 ---------- */
+/* 왼쪽 면은 좁게 남겨, 넘긴 장이 쌓인 단면이 보이게 한다. */
+@media (max-width: 899px) {
+  .journal { grid-template-columns: 22px minmax(0, 1fr); width: min(580px, 100% - 24px); padding-left: 32px; --step: 1.4px; }
+  .journal { background-image: radial-gradient(ellipse at 30% 8%, rgba(255, 205, 150, 0.2), transparent 55%),
+    url("/leather.svg"); background-size: 100% 100%, 360px 360px; }
+  .turned-note { display: none; }
+  .turned-sheet.has-leaf::before { display: none; }
+}
+
+/* ---------- 좁은 화면(휴대폰) ---------- */
+/* 휴대폰에서는 화면 전체를 그대로 스크롤한다. */
+@media (max-width: 640px) {
+  body { justify-content: flex-start; }
+  .journal { grid-template-columns: 6px minmax(0, 1fr); width: 100%; margin: 0; padding: 10px 20px 20px 22px; border-radius: 0; --step: 0.85px; }
+  .journal::before { inset: 4px 4px 5px 4px; border-width: 1px; }
+  .journal::after { display: none; }
+  .page-scroll { margin-right: 10px; scrollbar-gutter: auto; }
+  .journal > .edge { width: 32px; }
+  .journal > .edge-prev { left: -20px; }
+  .journal > .edge-next { right: -20px; }
+  .edge-prev::after { left: 20px; }
+  .edge-next::after { right: 20px; }
+  .page-body { padding: 10px 8px 16px 20px; }
+  .page::before { left: 9px; }
+  .pager { margin: 0 10px 0 20px; }
+  .ribbon { top: -10px; right: 8px; width: 12px; height: 48px; }
+  /* 휴대폰은 바깥 여백이 좁아 스티커를 가늘게 한다. */
+  .index-tabs { right: -17px; width: 22px; margin-top: 76px; gap: 6px; }
+  .index-tabs button:hover, .index-tabs button[aria-current="page"] { transform: translateX(1px); }
+  .index-tabs button { height: 86px; padding: 4px 0 4px 5px; font-size: 11px; letter-spacing: 0;
+    background: linear-gradient(90deg,
+      rgba(255, 250, 232, 0.55) 0 5px, rgba(90, 55, 20, 0.22) 5px 6px, var(--label) 6px); }
+  header { padding: 0 44px; }
+  #manage-open { right: 4px; }
+  h1 { font-size: 1.15rem; letter-spacing: 0; }
+  fieldset { padding: 4px 8px 12px; }
+  /* 16px보다 작으면 일부 휴대폰이 입력할 때 화면을 확대한다. */
+  input, select, textarea { font-size: 16px; }
+  .cal-head { gap: 6px; }
+  .cal-head h2 { font-size: 1.05rem; min-width: 0; }
+  .cal-grid button.cal-cell { min-height: 54px; }
+  .mark { padding: 0 1px; border-left-width: 2px; font-size: 10px; letter-spacing: -0.03em; }
+  .cal-grid .mark-label { display: none; }
+}
+
+/* 높이가 낮은 PC 화면: 책 안에서 스크롤하지 않고 달력까지 보이도록 여백과 칸을 줄인다. */
+@media (min-width: 641px) and (max-height: 700px) {
+  .page-body { padding-top: 6px; padding-bottom: 4px; }
+  h1 { font-size: 1.3rem; }
+  #today-line { margin: 0; }
+  #calendar { margin: 0; }
+  .cal-head { margin-bottom: 2px; }
+  .cal-head h2 { margin: 0; font-size: 1.05rem; }
+  .cal-head button { padding-top: 1px; padding-bottom: 1px; }
+  .cal-grid button.cal-cell { min-height: 36px; padding-top: 0; padding-bottom: 1px; }
+  .cal-number { line-height: 1.3em; }
+  .mark { font-size: 10px; line-height: 1.35; }
+  .cal-legend { margin-top: 2px; }
+}
+
+/* 달력의 작은 글씨는 읽기 쉽게 굵은 글꼴로 쓴다. */
+.cal-weekdays, .cal-number, .mark, #today-line { font-weight: 700; }
+
+@media print {
+  html { background: none; }
+  body { display: block; }
+  .journal { display: block; width: auto; height: auto; margin: 0 auto; padding: 0; background: none; box-shadow: none; }
+  .page-scroll { overflow: visible; }
+  .journal::before, .journal::after, .ribbon, .turned, .remaining, .edge { display: none !important; }
+  .page { box-shadow: none; }
+  nav, form, .actions, #message, #calendar, #book-intro, #entry-dialog, #manage-open, .manage-head, .pager, .turn { display: none !important; }
+  /* 인쇄할 때는 관리 창의 현재 탭 내용을 책 아래에 펼쳐 보여 준다. */
+  #manage-dialog { display: block; position: static; width: auto; height: auto; max-height: none;
+    margin: 0; overflow: visible; border: 0; box-shadow: none; }
+  .manage-body { overflow: visible; }
+}
