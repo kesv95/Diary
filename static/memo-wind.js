@@ -43,15 +43,15 @@ function installMemoWind() {
     textureCanvas.height = 512;
     const ctx = textureCanvas.getContext("2d");
     const base = ctx.createLinearGradient(0, 0, 512, 512);
-    base.addColorStop(0, "#bd9164");
-    base.addColorStop(0.48, "#b08258");
-    base.addColorStop(1, "#986b46");
+    base.addColorStop(0, "#b69b5b");
+    base.addColorStop(0.48, "#a58a4f");
+    base.addColorStop(1, "#8c7542");
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, 512, 512);
     for (const [x, y, radius, color] of [
-      [35, 48, 190, "rgba(90, 51, 30, .28)"],
-      [480, 430, 210, "rgba(76, 42, 25, .24)"],
-      [250, 265, 230, "rgba(241, 219, 166, .2)"],
+      [35, 48, 190, "rgba(74, 48, 20, .3)"],
+      [480, 430, 210, "rgba(68, 43, 20, .26)"],
+      [250, 265, 230, "rgba(228, 203, 138, .17)"],
     ]) {
       const stain = ctx.createRadialGradient(x, y, 2, x, y, radius);
       stain.addColorStop(0, color);
@@ -59,7 +59,7 @@ function installMemoWind() {
       ctx.fillStyle = stain;
       ctx.fillRect(0, 0, 512, 512);
     }
-    ctx.strokeStyle = "rgba(76, 48, 29, .22)";
+    ctx.strokeStyle = "rgba(76, 55, 24, .24)";
     ctx.lineWidth = 1;
     for (let y = 62; y < 512; y += 34) {
       ctx.beginPath();
@@ -148,8 +148,8 @@ function installMemoWind() {
     const time = performance.now() * 0.0022;
     const width = dimensions.cardWidth;
     const halfWidth = width / 2;
-    const innerRadius = 3.8;
-    const paperThickness = 0.48;
+    const innerRadius = 6.2;
+    const paperThickness = 0.66;
 
     for (let i = 0; i < positions.length; i += 3) {
       const u = (originalPositions[i] + halfWidth) / width;
@@ -200,7 +200,7 @@ function installMemoWind() {
     const state = {
       progress: 0,
       x: dimensions.startX,
-      wind: 0.65,
+      wind: 0.28,
       alpha: 1,
     };
     sheet.style.opacity = "0";
@@ -223,9 +223,9 @@ function installMemoWind() {
         });
       },
     })
-      .to(state, { progress: 0.2, x: dimensions.startX * 0.84, wind: 1.35, duration: 0.72, ease: "power1.in" })
-      .to(state, { progress: 0.82, x: dimensions.centerX + dimensions.startX * 0.14, wind: 1.15, duration: 1.2, ease: "power1.out" })
-      .to(state, { progress: 1, x: dimensions.centerX, wind: 0.22, duration: 0.86, ease: "power2.out" })
+      .to(state, { progress: 0.22, x: dimensions.startX * 0.82, wind: 0.34, duration: 0.95, ease: "power1.in" })
+      .to(state, { progress: 0.84, x: dimensions.centerX + dimensions.startX * 0.13, wind: 0.24, duration: 1.48, ease: "power1.out" })
+      .to(state, { progress: 1, x: dimensions.centerX, wind: 0.04, duration: 1.02, ease: "power2.out" })
       .to(state, { alpha: 0, duration: 0.32, ease: "power1.out" }, "-=0.24");
   };
   window.cancelMemoUnroll = reset;
