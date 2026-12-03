@@ -9,6 +9,21 @@ const filterForm = $("#filter-form");
 const logForm = $("#log-form");
 const reviewForm = $("#review-form");
 const seeDate = $("#see-date");
+let apiTokenPromise;
+
+async function getApiToken() {
+  const cached = sessionStorage.getItem("diaryApiToken");
+  if (cached) return cached;
+  if (!apiTokenPromise) {
+    apiTokenPromise = Promise.resolve().then(() => {
+      const token = prompt("다이어리 API 접근 토큰을 입력하세요.")?.trim();
+      if (!token) throw new Error("API 접근 토큰이 필요합니다.");
+      sessionStorage.setItem("diaryApiToken", token);
+      return token;
+    }).finally(() => { apiTokenPromise = null; });
+  }
+  return apiTokenPromise;
+}
 
 /* ---------- 공통 ---------- */
 
@@ -27,12 +42,21 @@ function parseDate(text) {
 }
 
 async function api(method, url, body) {
+  const apiBase = (window.DIARY_API_BASE || "").replace(/\/+$/, "");
+  if (location.hostname === "kesv95.github.io" && !apiBase) {
+    throw new Error("API 서버가 아직 연결되지 않았습니다. 배포 설정을 확인하세요.");
+  }
   const options = { method, headers: {} };
+  if (apiBase) options.headers.Authorization = `Bearer ${await getApiToken()}`;
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  const response = await fetch(url, options);
+  const response = await fetch(`${apiBase}${url}`, options);
+  if (response.status === 401 && apiBase) {
+    sessionStorage.removeItem("diaryApiToken");
+    throw new Error("API 접근 토큰이 올바르지 않습니다. 페이지를 새로고침한 뒤 다시 입력하세요.");
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `요청 실패 (${response.status})`);
   return data;

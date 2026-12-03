@@ -1,0 +1,34 @@
+# 웹 배포 (GitHub Pages + Python API)
+
+GitHub Pages는 화면 파일만 제공하므로, 이 앱의 `/api/...` 요청은 별도의 Python 서버로 보내야 합니다. 데이터베이스도 서버 재시작 뒤에 유지되는 PostgreSQL을 연결해야 합니다.
+
+## API 서버 환경변수
+
+Python 웹 서비스를 만들고 저장소 `kesv95/Diary`의 `main` 브랜치에 연결합니다.
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `python server.py`
+- `HOST`: `0.0.0.0`
+- `DATABASE_URL`: 영구 보존되는 PostgreSQL의 연결 URL
+- `CORS_ORIGINS`: `https://kesv95.github.io`
+- `DIARY_API_TOKEN`: 아래 명령으로 만든 비밀 토큰
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+`DATABASE_URL`과 `DIARY_API_TOKEN`은 호스팅 서비스의 비밀 환경변수로만 설정합니다. 저장소 파일이나 `static/config.js`에 넣지 마세요. Render 무료 PostgreSQL은 생성 30일 후 만료되고 무료 웹 서비스의 파일 시스템에는 SQLite 데이터가 보존되지 않으므로, 일기 데이터를 유지하려면 영구 DB를 사용해야 합니다.
+
+## 프론트엔드 연결
+
+API 서비스의 HTTPS 주소를 `static/config.js`에 입력합니다.
+
+```js
+window.DIARY_API_BASE = "https://your-api.example.com";
+```
+
+이 변경을 `main`에 푸시하면 GitHub Pages가 새 화면을 배포합니다. 페이지를 다시 열면 API 토큰을 묻습니다. 토큰은 현재 브라우저 탭의 세션에만 저장됩니다.
+
+## 접근 제어
+
+API는 `DIARY_API_TOKEN` 없이는 외부 API 요청을 허용하지 않습니다. 브라우저에서 토큰을 입력해야 기록을 조회하거나 바꿀 수 있습니다. 토큰은 비공개로 보관하고, 노출되면 호스팅 환경변수에서 교체하세요.
