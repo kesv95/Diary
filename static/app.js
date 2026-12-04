@@ -697,6 +697,7 @@ function openEntryMemo() {
   entryDialog.setAttribute("aria-hidden", "false");
   window.gsap?.killTweensOf(memoSheet);
   window.gsap?.set(memoSheet, { clearProps: "transform,opacity,visibility,clipPath" });
+  memoSheet.style.setProperty("--roll", "0");
   entryDialog.style.backgroundColor = "rgba(38, 25, 13, 0.1)";
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     window.playMemoUnroll?.();
@@ -715,6 +716,7 @@ function closeEntryMemo() {
   window.cancelMemoUnroll?.();
   gsap.killTweensOf([memoSheet, entryDialog]);
   gsap.timeline({ onComplete: () => {
+      memoSheet.style.setProperty("--roll", "0");
       entryDialog.hidden = true;
       entryDialog.setAttribute("aria-hidden", "true");
       memoClosing = false;
