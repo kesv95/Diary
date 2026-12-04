@@ -534,6 +534,111 @@ const plansOn = (date) =>
 
 const shortDate = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
 
+/* 한국 공휴일: 고정일과 Intl 중국 음력 달력을 이용해 설·부처님오신날·추석을 계산한다. */
+const lunarDateFormatter = new Intl.DateTimeFormat("en-u-ca-chinese", {
+  month: "numeric", day: "numeric", timeZone: "Asia/Seoul",
+});
+const holidayCache = new Map();
+
+function holidayMapForYear(year) {
+  if (holidayCache.has(year)) return holidayCache.get(year);
+  const holidays = new Map();
+  const addHoliday = (date, name, rule = "") => {
+    const holiday = holidays.get(date) || { names: [], rules: [] };
+    if (!holiday.names.includes(name)) holiday.names.push(name);
+    if (rule && !holiday.rules.includes(rule)) holiday.rules.push(rule);
+    holidays.set(date, holiday);
+  };
+  const fixed = [
+    [1, 1, "신정", ""],
+    [3, 1, "삼일절", "weekend"],
+    [5, 5, "어린이날", "weekend"],
+    [6, 6, "현충일", ""],
+    [8, 15, "광복절", "weekend"],
+    [10, 3, "개천절", "weekend"],
+    [10, 9, "한글날", "weekend"],
+    [12, 25, "성탄절", "weekend"],
+  ];
+  if (year >= 2026) {
+    fixed.push([5, 1, "근로자의 날", "weekend"]);
+    fixed.push([7, 17, "제헌절", "weekend"]);
+  }
+  for (const [month, day, name, rule] of fixed) {
+    addHoliday(formatDate(new Date(year, month - 1, day)), name, rule);
+  }
+
+  const lunarParts = (date) => {
+    const instant = new Date(`${date}T12:00:00+09:00`);
+    const parts = lunarDateFormatter.formatToParts(instant);
+    const month = parts.find((part) => part.type === "month")?.value || "";
+    const day = Number(parts.find((part) => part.type === "day")?.value);
+    return { month: Number.parseInt(month, 10), leapMonth: month.includes("bis"), day };
+  };
+  const shiftDate = (date, amount) => {
+    const shifted = parseDate(date);
+    shifted.setDate(shifted.getDate() + amount);
+    return formatDate(shifted);
+  };
+  const daysInYear = new Date(year, 1, 29).getMonth() === 1 ? 366 : 365;
+  for (let dayOfYear = 0; dayOfYear < daysInYear; dayOfYear += 1) {
+    const date = formatDate(new Date(year, 0, dayOfYear + 1));
+    const { month, leapMonth, day } = lunarParts(date);
+    if (leapMonth) continue;
+    if (month === 1 && day === 1) {
+      addHoliday(shiftDate(date, -1), "설날 전날", "lunar");
+      addHoliday(date, "설날", "lunar");
+      addHoliday(shiftDate(date, 1), "설날 다음 날", "lunar");
+    } else if (month === 4 && day === 8) {
+      addHoliday(date, "부처님오신날", "weekend");
+    } else if (month === 8 && day === 14) {
+      addHoliday(date, "추석 전날", "lunar");
+      addHoliday(shiftDate(date, 1), "추석", "lunar");
+      addHoliday(shiftDate(date, 2), "추석 다음 날", "lunar");
+    }
+  }
+
+  // 주말과 다른 공휴일과의 중복에 따른 대체공휴일을 표시한다.
+  const originalHolidays = [...holidays.entries()];
+  for (const [date, holiday] of originalHolidays) {
+    const weekday = parseDate(date).getDay();
+    const weekendSubstitute = holiday.rules.includes("weekend") && (weekday === 0 || weekday === 6);
+    const lunarSundaySubstitute = holiday.rules.includes("lunar") && weekday === 0;
+    const overlapSubstitute = holiday.names.length > 1 && holiday.rules.length > 0
+      && weekday !== 0 && weekday !== 6;
+    if (!weekendSubstitute && !lunarSundaySubstitute && !overlapSubstitute) continue;
+
+    let substitute = parseDate(date);
+    substitute.setDate(substitute.getDate() + 1);
+    while (holidays.has(formatDate(substitute)) || substitute.getDay() === 0 || substitute.getDay() === 6) {
+      substitute.setDate(substitute.getDate() + 1);
+    }
+    addHoliday(formatDate(substitute), "대체공휴일");
+  }
+
+  holidayCache.set(year, holidays);
+  return holidays;
+}
+
+function holidayFor(date) {
+  const year = Number(date.slice(0, 4));
+  const holiday = holidayMapForYear(year).get(date)
+    || holidayMapForYear(year - 1).get(date)
+    || holidayMapForYear(year + 1).get(date);
+  if (!holiday) return null;
+  const name = holiday.names.join(" · ");
+  const lastName = holiday.names[holiday.names.length - 1];
+  const labels = {
+    "설날 전날": "설 전날",
+    "설날 다음 날": "설 다음날",
+    "추석 전날": "추석 전날",
+    "추석 다음 날": "추석 다음날",
+    "부처님오신날": "부처님",
+    "근로자의 날": "근로자의 날",
+    "대체공휴일": "대체휴일",
+  };
+  return { name, label: labels[lastName] || lastName };
+}
+
 // 한 주(날짜 7개)에서 선마다 줄 번호를 정한다. 같은 계획은 주 안에서 같은 줄을 써야 이어져 보인다.
 function weekLanes(week) {
   const spans = calendarData.tasks
@@ -592,6 +697,13 @@ function renderDayCell(date, lanes) {
 
   const description = [`${value.getMonth() + 1}월 ${value.getDate()}일`];
   cell.append(el("span", String(value.getDate()), "cal-number"));
+  const holiday = holidayFor(date);
+  if (holiday) {
+    cell.classList.add("holiday");
+    cell.title = holiday.name;
+    cell.append(el("span", holiday.label, "cal-holiday"));
+    description.push(`공휴일 ${holiday.name}`);
+  }
   const spans = spanLanes(date, lanes);
   cell.append(...spans.elements);
   if (spans.hidden) cell.append(el("span", `+${spans.hidden}`, "span-more"));

@@ -729,6 +729,18 @@ h1::after {
 .cal-number { flex: none; height: 1.7em; align-self: flex-start; min-width: 1.6em; line-height: 1.45em; text-align: center; font-size: 0.86rem; }
 .sunday .cal-number { color: var(--ink-red); }
 .saturday .cal-number { color: var(--ink-blue); }
+.cal-grid button.holiday .cal-number { color: var(--ink-red); }
+.cal-holiday {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-red);
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .today .cal-number {
   border: 2px solid var(--ink-red);
   border-radius: 50%;
@@ -772,6 +784,14 @@ h1::after {
 .mark.see { color: var(--ink-red); background: rgba(140, 47, 31, 0.11); }
 .cal-legend { margin: 5px 0 0; color: var(--ink-soft); font-size: 0.78rem; }
 .cal-legend .mark { display: inline-block; margin-left: 8px; }
+.cal-holiday-key {
+  display: inline-block;
+  margin-left: 8px;
+  padding-left: 4px;
+  border-left: 2px solid var(--ink-red);
+  color: var(--ink-red);
+  font-weight: 700;
+}
 
 /* 창 안에서 고르는 일정 */
 button.cal-entry {
