@@ -1176,17 +1176,11 @@ let currentTab = "plan";
 function showTab(name) {
   if (!TABS.includes(name)) name = "plan";
   PageTurn.finish();
+  PageTurn.setLeaves("tab", []);
   currentTab = name;
-  const index = TABS.indexOf(name);
-  // 지금 장보다 앞의 장들은 넘겨져 왼쪽에 쌓여 있다.
-  PageTurn.setLeaves("tab", TABS.slice(0, index).map((tab) => TAB_LABEL[tab]));
-  $("#page-number").textContent = `— ${index + 1} / ${TABS.length} —`;
+  $("#page-number").textContent = TAB_LABEL[name];
   for (const section of document.querySelectorAll("main > section")) {
     section.hidden = section.id !== `tab-${name}`;
-  }
-  for (const tab of document.querySelectorAll("nav button")) {
-    if (tab.dataset.tab === name) tab.setAttribute("aria-current", "page");
-    else tab.removeAttribute("aria-current");
   }
   $("#manage-title").textContent = MANAGE_TITLE[name];
   $("#manage-open").title = `${MANAGE_TITLE[name]} 열기`;
@@ -1196,39 +1190,6 @@ function showTab(name) {
   }
   history.replaceState(null, "", `#${name}`); // 새로고침해도 같은 화면을 유지
   updateEdges();
-}
-
-// 넘어가는 장이 잘 보이도록, 탭이 화면 밖에 있으면 위로 맞춘다.
-function scrollToTabs() {
-  const view = $(".page-scroll").getBoundingClientRect();
-  const nav = $("nav").getBoundingClientRect();
-  if (nav.top < Math.max(view.top, 0) || nav.bottom > Math.min(view.bottom, window.innerHeight)) {
-    $("nav").scrollIntoView({ block: "start" });
-  }
-}
-
-// 넘길 한 장(step): 방향, 넘기기 전 준비, 화면 바꾸기, 되돌리기.
-// 뒤쪽 탭이면 다음 장, 앞쪽 탭이면 이전 장이다.
-function tabStep(name) {
-  if (name === currentTab || !TABS.includes(name)) return null;
-  const from = currentTab;
-  const scroller = $(".page-scroll");
-  let scrollTop = 0;
-  let windowY = 0;
-  return {
-    direction: TABS.indexOf(name) > TABS.indexOf(from) ? "next" : "prev",
-    prepare() {
-      scrollTop = scroller.scrollTop;
-      windowY = window.scrollY;
-      scrollToTabs();
-    },
-    apply: () => showTab(name),
-    revert() {
-      showTab(from);
-      scroller.scrollTop = scrollTop;
-      window.scrollTo(window.scrollX, windowY);
-    },
-  };
 }
 
 function monthStep(delta) {
@@ -1257,22 +1218,21 @@ function calendarInView() {
   return shown > Math.max(0, Math.min(grid.height, bottom - top)) / 2;
 }
 
-// 책 가장자리에서 넘길 장. 달력이 보이면 이전·다음 달, 아니면 이전·다음 장(탭)이다.
+// 책 가장자리에서는 달력의 이전·다음 달을 넘긴다.
 function neighborStep(side) {
   const delta = side === "next" ? 1 : -1;
   if (calendarInView()) return monthStep(delta);
-  return tabStep(TABS[TABS.indexOf(currentTab) + delta]);
+  return null;
 }
 
-// 넘길 것이 있는 가장자리만 보이고, 무엇이 넘어가는지 이름표를 맞춘다.
+// 달력이 보일 때만 책 가장자리 넘김을 표시한다.
 function updateEdges() {
   const month = calendarInView();
-  for (const [side, word, delta] of [["prev", "이전", -1], ["next", "다음", 1]]) {
+  for (const [side, word] of [["prev", "이전"], ["next", "다음"]]) {
     const edge = $(`.edge-${side}`);
-    const unit = month ? "달" : "장";
-    edge.hidden = !month && !TABS[TABS.indexOf(currentTab) + delta];
-    edge.title = `누르거나 끌어서 ${word} ${unit}`;
-    edge.setAttribute("aria-label", `${word} ${unit} 넘기기`);
+    edge.hidden = !month;
+    edge.title = `누르거나 끌어서 ${word} 달`;
+    edge.setAttribute("aria-label", `${word} 달 넘기기`);
   }
 }
 
@@ -1286,16 +1246,6 @@ for (const target of [$(".page"), $("#cal-grid")]) edgeWatcher.observe(target);
 function beginStep(step, gripY) {
   step.prepare();
   return PageTurn.begin(step.direction, step.apply, step.revert, gripY);
-}
-
-function turnToTab(name) {
-  PageTurn.finish(); // 넘기던 장을 먼저 마무리해야 지금 어느 장인지 정확하다.
-  const step = tabStep(name);
-  if (step) beginStep(step).release(true);
-}
-
-for (const tab of document.querySelectorAll("nav button")) {
-  tab.addEventListener("click", () => turnToTab(tab.dataset.tab));
 }
 
 /* ---------- 책 가장자리를 눌러서·끌어서 넘기기 ---------- */
