@@ -822,6 +822,7 @@ function showDialog(title, {
   actions = false, form = null, entries = [], mode = null, createKind = null, note = "",
 } = {}) {
   $("#entry-title").textContent = title;
+  memoSheet.classList.toggle("has-entry-form", Boolean(form));
   $("#entry-actions").hidden = !actions;
   for (const type of Object.values(ENTRY_TYPES)) type.form.hidden = type.form !== form;
   $("#entry-list").replaceChildren(...entries.map((entry) => renderEntry(entry, mode)));

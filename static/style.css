@@ -944,6 +944,41 @@ button.cal-entry:active { transform: none; }
 .entry-buttons button { margin: 0; }
 .entry-buttons .entry-close { margin-left: auto; }
 
+/* 일정 입력 폼은 메모지 안에서 한 화면에 보이도록 간격을 줄인다. */
+.memo-sheet.has-entry-form {
+  padding: 18px 15px 12px;
+  overflow: hidden;
+}
+.memo-sheet.has-entry-form::after { top: 4px; width: 56px; height: 9px; opacity: 0.58; }
+.memo-sheet.has-entry-form #entry-title {
+  margin: 0 0 4px;
+  padding-bottom: 2px;
+  border-bottom-width: 2px;
+  font-size: 1.12rem;
+}
+.memo-sheet.has-entry-form #entry-kinds { gap: 3px; margin: 0 0 2px; border-bottom-width: 1px; }
+.memo-sheet.has-entry-form #entry-kinds button { padding: 2px 5px; font-size: 0.8rem; }
+.memo-sheet.has-entry-form #entry-note { margin: 2px 0 0; font-size: 0.72rem; line-height: 1.2; }
+.memo-sheet.has-entry-form form { margin: 2px 0 0; }
+.memo-sheet.has-entry-form label { margin: 2px 0 0; font-size: 0.76rem; line-height: 1.18; }
+.memo-sheet.has-entry-form .row { column-gap: 8px; row-gap: 1px; }
+.memo-sheet.has-entry-form input,
+.memo-sheet.has-entry-form select,
+.memo-sheet.has-entry-form textarea { margin-top: 0; padding: 1px 3px; font-size: 0.84rem; line-height: 1.2; }
+.memo-sheet.has-entry-form input[type="date"],
+.memo-sheet.has-entry-form input[type="number"],
+.memo-sheet.has-entry-form select { height: 24px; }
+.memo-sheet.has-entry-form textarea {
+  min-height: 34px;
+  padding: 1px 4px;
+  line-height: 16px;
+  background-image: repeating-linear-gradient(transparent 0 15px, var(--rule) 15px 16px);
+  resize: none;
+}
+.memo-sheet.has-entry-form .entry-buttons { gap: 5px; margin-top: 6px; }
+.memo-sheet.has-entry-form .entry-buttons button { padding: 2px 8px; font-size: 0.82rem; }
+.memo-sheet.has-entry-form #entry-error { margin-top: 2px; font-size: 0.78rem; line-height: 1.2; }
+
 /* ---------- 인덱스 스티커 ---------- */
 /* 오른쪽 속지의 끝에 조금 걸쳐 붙이고, 책 두께 바깥쪽으로 튀어나오게 한다.
    넘어가는 장(.turn)과 가장자리(.edge)보다 위에 있어 언제든 누를 수 있다. */
