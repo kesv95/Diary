@@ -38,16 +38,16 @@ function installMemoWind() {
     textureCanvas.width = 512;
     textureCanvas.height = 512;
     const ctx = textureCanvas.getContext("2d");
+    const paperStyle = getComputedStyle(sheet);
     const base = ctx.createLinearGradient(0, 0, 512, 512);
-    base.addColorStop(0, "#f5dc9b");
-    base.addColorStop(0.54, "#f0d27f");
-    base.addColorStop(1, "#e7c36e");
+    base.addColorStop(0, paperStyle.getPropertyValue("--memo-tone-top").trim());
+    base.addColorStop(0.54, paperStyle.getPropertyValue("--memo-tone-mid").trim());
+    base.addColorStop(1, paperStyle.getPropertyValue("--memo-tone-bottom").trim());
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, 512, 512);
     for (const [x, y, radius, color] of [
-      [51, 61, 195, "rgba(154, 105, 39, .14)"],
-      [471, 440, 190, "rgba(139, 91, 33, .16)"],
-      [250, 265, 230, "rgba(255, 246, 211, .16)"],
+      [51, 61, 195, paperStyle.getPropertyValue("--memo-stain-left").trim()],
+      [471, 440, 190, paperStyle.getPropertyValue("--memo-stain-right").trim()],
     ]) {
       const stain = ctx.createRadialGradient(x, y, 2, x, y, radius);
       stain.addColorStop(0, color);
@@ -55,12 +55,19 @@ function installMemoWind() {
       ctx.fillStyle = stain;
       ctx.fillRect(0, 0, 512, 512);
     }
-    ctx.strokeStyle = "rgba(255, 246, 211, .16)";
+    ctx.strokeStyle = paperStyle.getPropertyValue("--memo-fiber").trim();
     ctx.lineWidth = 1;
     for (let y = 0; y < 512; y += 4) {
       ctx.beginPath();
       ctx.moveTo(12, y);
       ctx.lineTo(500, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = paperStyle.getPropertyValue("--memo-weave").trim();
+    for (let x = 0; x < 512; x += 7) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 512);
       ctx.stroke();
     }
     ctx.globalAlpha = 0.1;

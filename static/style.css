@@ -817,6 +817,13 @@ button.cal-entry:active { transform: none; }
   visibility: hidden;
 }
 .memo-sheet {
+  --memo-tone-top: #f0ce73;
+  --memo-tone-mid: #e7c268;
+  --memo-tone-bottom: #dfb75b;
+  --memo-stain-left: rgba(154, 105, 39, 0.14);
+  --memo-stain-right: rgba(139, 91, 33, 0.16);
+  --memo-fiber: rgba(255, 246, 211, 0.16);
+  --memo-weave: rgba(135, 98, 43, 0.035);
   position: relative;
   z-index: 1;
   width: min(350px, 84%);
@@ -827,11 +834,11 @@ button.cal-entry:active { transform: none; }
   border: 1px solid rgba(120, 82, 35, 0.58);
   border-radius: 3px 2px 4px 3px;
   background:
-    radial-gradient(ellipse at 10% 12%, rgba(154, 105, 39, 0.14), transparent 38%),
-    radial-gradient(ellipse at 92% 86%, rgba(139, 91, 33, 0.16), transparent 37%),
-    repeating-linear-gradient(0deg, rgba(255, 246, 211, 0.16) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(92deg, rgba(135, 98, 43, 0.035) 0 1px, transparent 1px 7px),
-    linear-gradient(145deg, #f5dc9b 0%, #f0d27f 54%, #e7c36e 100%);
+    radial-gradient(ellipse at 10% 12%, var(--memo-stain-left), transparent 38%),
+    radial-gradient(ellipse at 92% 86%, var(--memo-stain-right), transparent 37%),
+    repeating-linear-gradient(0deg, var(--memo-fiber) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(92deg, var(--memo-weave) 0 1px, transparent 1px 7px),
+    linear-gradient(145deg, var(--memo-tone-top) 0%, var(--memo-tone-mid) 54%, var(--memo-tone-bottom) 100%);
   box-shadow: inset 0 0 36px rgba(117, 79, 31, 0.24), 0 14px 28px rgba(42, 26, 13, 0.34);
   color: var(--ink);
   font-family: var(--serif);
