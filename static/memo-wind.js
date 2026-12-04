@@ -25,10 +25,6 @@ function installMemoWind() {
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.AmbientLight(0xd3aa77, 0.72));
-  const light = new THREE.DirectionalLight(0xe2bd8d, 0.58);
-  light.position.set(-260, 360, 500);
-  scene.add(light);
 
   let camera;
   let paper;
@@ -43,15 +39,15 @@ function installMemoWind() {
     textureCanvas.height = 512;
     const ctx = textureCanvas.getContext("2d");
     const base = ctx.createLinearGradient(0, 0, 512, 512);
-    base.addColorStop(0, "#f5d98f");
-    base.addColorStop(0.48, "#edca71");
-    base.addColorStop(1, "#dfb85d");
+    base.addColorStop(0, "#f5dc9b");
+    base.addColorStop(0.54, "#f0d27f");
+    base.addColorStop(1, "#e7c36e");
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, 512, 512);
     for (const [x, y, radius, color] of [
-      [35, 48, 190, "rgba(139, 91, 33, .14)"],
-      [480, 430, 210, "rgba(128, 80, 27, .16)"],
-      [250, 265, 230, "rgba(255, 239, 184, .18)"],
+      [51, 61, 195, "rgba(154, 105, 39, .14)"],
+      [471, 440, 190, "rgba(139, 91, 33, .16)"],
+      [250, 265, 230, "rgba(255, 246, 211, .16)"],
     ]) {
       const stain = ctx.createRadialGradient(x, y, 2, x, y, radius);
       stain.addColorStop(0, color);
@@ -59,9 +55,9 @@ function installMemoWind() {
       ctx.fillStyle = stain;
       ctx.fillRect(0, 0, 512, 512);
     }
-    ctx.strokeStyle = "rgba(130, 94, 37, .1)";
+    ctx.strokeStyle = "rgba(255, 246, 211, .16)";
     ctx.lineWidth = 1;
-    for (let y = 62; y < 512; y += 32) {
+    for (let y = 0; y < 512; y += 4) {
       ctx.beginPath();
       ctx.moveTo(12, y);
       ctx.lineTo(500, y);
@@ -116,11 +112,9 @@ function installMemoWind() {
 
     geometry = new THREE.PlaneGeometry(cardWidth, cardHeight, 160, 48);
     originalPositions = geometry.attributes.position.array.slice();
-    const material = new THREE.MeshStandardMaterial({
+    const material = new THREE.MeshBasicMaterial({
       map: createPaperTexture(),
       side: THREE.DoubleSide,
-      roughness: 0.96,
-      metalness: 0,
       transparent: true,
       opacity: 1,
     });
